@@ -23,7 +23,7 @@ import webbrowser
 warnings.filterwarnings("ignore", message="The `fitz` API is deprecated")
 
 import pymupdf as fitz  # PyMuPDF
-from flask import Flask, jsonify, render_template, request, send_file
+from flask import Flask, jsonify, render_template, request, send_file, send_from_directory
 
 # ---------------------------------------------------------------------------
 # Cấu hình (có thể ghi đè bằng biến môi trường khi triển khai)
@@ -442,6 +442,12 @@ def convert_pdf_to_word(pdf_path: str, out_path: str, workdir: str) -> None:
 @app.route("/")
 def index():
     return render_template("index.html", max_mb=MAX_FILE_MB, max_pages=MAX_PAGES)
+
+
+@app.route("/noel")
+def noel():
+    """Cây thông Noel lung linh (trang tĩnh, tặng kèm)."""
+    return send_from_directory("static", "noel.html")
 
 
 @app.route("/api/health")
