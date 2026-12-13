@@ -62,7 +62,7 @@
   .bottom { display: flex; flex-direction: column; gap: 8px; align-items: center; }
   h1 {
     margin: 0;
-    font-size: clamp(1.35rem, 4.6vw, 3rem);
+    font-size: clamp(1.3rem, 4.4vw, 2.9rem);
     font-weight: 800;
     letter-spacing: 0.14em;
     line-height: 1.15;
@@ -85,28 +85,144 @@
   }
   .hint {
     margin: 2px 0 0;
-    font-size: clamp(0.66rem, 1.5vw, 0.8rem);
+    font-size: clamp(0.64rem, 1.45vw, 0.78rem);
     letter-spacing: 0.16em;
     color: rgba(255, 235, 190, 0.45);
     animation: hintPulse 2.8s ease-in-out infinite;
   }
   @keyframes hintPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+
+  .wish-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    pointer-events: auto;
+  }
+  .wish-form input {
+    width: min(300px, 60vw);
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 140, 0.26);
+    background: rgba(8, 16, 26, 0.62);
+    color: #eaf3ff;
+    font: inherit;
+    font-size: 0.86rem;
+    outline: none;
+    backdrop-filter: blur(6px);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .wish-form input::placeholder { color: rgba(215, 235, 255, 0.38); }
+  .wish-form input:focus {
+    border-color: rgba(255, 214, 140, 0.62);
+    box-shadow: 0 0 0 3px rgba(255, 200, 110, 0.12);
+  }
+  .wish-form button {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 140, 0.45);
+    background: linear-gradient(180deg, rgba(255, 209, 102, 0.22), rgba(255, 170, 60, 0.12));
+    color: #ffe6ae;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.12s;
+  }
+  .wish-form button:hover { background: linear-gradient(180deg, rgba(255, 209, 102, 0.36), rgba(255, 170, 60, 0.2)); }
+  .wish-form button:active { transform: scale(0.97); }
+
+  .card-wrap {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    z-index: 6;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(ellipse at 50% 50%, rgba(2, 6, 14, 0.14), rgba(2, 6, 14, 0.5));
+  }
+  .card-wrap.on { opacity: 1; pointer-events: auto; }
+  .card {
+    position: relative;
+    width: min(520px, 90vw);
+    padding: 30px 30px 26px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(18, 30, 44, 0.97), rgba(6, 14, 24, 0.98));
+    border: 1px solid rgba(255, 214, 140, 0.28);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.62), 0 0 46px rgba(255, 196, 90, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    text-align: center;
+    transform: translateY(16px) scale(0.955);
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .card-wrap.on .card { transform: none; }
+  .card-eyebrow {
+    font-size: 0.66rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: #ffd98a;
+    text-shadow: 0 0 18px rgba(255, 200, 110, 0.4);
+  }
+  .card p {
+    margin: 14px 0 0;
+    font-size: clamp(0.98rem, 2.4vw, 1.16rem);
+    line-height: 1.68;
+    color: #eff6ff;
+    white-space: pre-line;
+    text-wrap: pretty;
+  }
+  .card-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    padding: 6px 10px;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .card-close:hover { color: #fff; }
+
   @media (max-height: 620px) {
     .sub { display: none; }
-    h1 { font-size: clamp(1.15rem, 3.6vw, 2rem); }
+    .hint { display: none; }
+    h1 { font-size: clamp(1.05rem, 3.2vw, 1.75rem); letter-spacing: 0.1em; }
     .overlay { padding-top: 8px; padding-bottom: 8px; }
+    .wish-form input { width: min(230px, 52vw); padding: 7px 13px; }
+    .wish-form button { padding: 7px 14px; }
   }
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="Cây thông Noel lung linh, nhấn để bắn pháo hoa"></canvas>
+<canvas id="scene" aria-label="Cây thông Noel lung linh, nhấn để bắn pháo hoa, chạm hộp quà để mở điều ước"></canvas>
 <div class="vignette"></div>
+
 <div class="overlay">
   <div class="badge">&#10022; Noel 2026 &#10022;</div>
   <div class="bottom">
     <h1>GIÁNG SINH AN LÀNH</h1>
     <p class="sub">Chúc bạn một mùa lễ ấm áp, bình an và rực rỡ</p>
-    <p class="hint">NHẤN VÀO MÀN HÌNH ĐỂ BẮN PHÁO HOA</p>
+    <p class="hint">CHẠM HỘP QUÀ ĐỂ MỞ ĐIỀU ƯỚC &middot; NHẤN ĐỂ BẮN PHÁO HOA</p>
+    <form class="wish-form" id="wishForm">
+      <input id="wishInput" type="text" maxlength="90" autocomplete="off"
+             placeholder="Viết điều ước của bạn rồi thả lên trời...">
+      <button type="submit">Thả lên trời</button>
+    </form>
+  </div>
+</div>
+
+<div class="card-wrap" id="cardWrap" role="dialog" aria-live="polite">
+  <div class="card">
+    <button class="card-close" id="cardClose" aria-label="Đóng">&times;</button>
+    <div class="card-eyebrow" id="cardEyebrow">ĐIỀU ƯỚC</div>
+    <p id="cardText"></p>
   </div>
 </div>
 
@@ -118,6 +234,7 @@
   const ctx = canvas.getContext("2d", { alpha: false });
   const TAU = Math.PI * 2;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const WISH_KEY = "pdf2office_noel_wishes_v1";
 
   const PALETTE = [
     { h: 45,  s: 100, l: 62 },  // vàng ấm
@@ -141,8 +258,27 @@
   const glints = [];
   const baubles = [];
   const sparks = [];
+  const gifts = [];
+  const wishStars = [];
+  const wishFlights = [];
 
   const glowSprites = PALETTE.map(makeGlowSprite);
+
+  const GIFT_WISHES = [
+    "Mong bạn một năm mới thật bình an — và đủ dũng khí để làm điều mình thích.",
+    "Chúc bạn luôn có sức khỏe, một tách trà nóng và một người để kể chuyện mỗi tối.",
+    "Mong những điều tốt đẹp đến với bạn đúng lúc bạn cần nhất, không sớm cũng không muộn.",
+    "Chúc bạn năm nay bớt lo toan hơn, cười nhiều hơn, và ngủ đủ giấc.",
+    "Mong bạn gặp được người hiểu mình, và giữ được những điều mình tin.",
+  ];
+
+  const GIFT_SPECS = [
+    { rel: -0.99, scale: 0.84, hue: 352, sat: 72, l: 46, ribbonHue: 45 },
+    { rel: -0.47, scale: 1.02, hue: 145, sat: 62, l: 38, ribbonHue: 45 },
+    { rel: 0.03,  scale: 0.9,  hue: 205, sat: 68, l: 42, ribbonHue: 0 },
+    { rel: 0.52,  scale: 1.0,  hue: 38,  sat: 82, l: 48, ribbonHue: 200 },
+    { rel: 1.0,   scale: 0.82, hue: 272, sat: 62, l: 46, ribbonHue: 192 },
+  ];
 
   function makeGlowSprite(c) {
     const size = 96;
@@ -171,8 +307,8 @@
 
   function layout() {
     cx = W / 2;
-    topY = H * (H < 640 ? 0.13 : 0.15);
-    baseY = H * 0.775;
+    topY = H * (H < 640 ? 0.11 : 0.135);
+    baseY = H * (H < 640 ? 0.655 : 0.695);
     treeH = baseY - topY;
     baseR = Math.min(W * 0.31, treeH * 0.33);
   }
@@ -241,6 +377,58 @@
         phase: Math.random() * TAU,
       });
     }
+
+    gifts.length = 0;
+    GIFT_SPECS.forEach((spec, i) => {
+      const w = Math.max(26, baseR * 0.345 * spec.scale);
+      gifts.push({
+        x: cx + spec.rel * baseR * 0.93,
+        y: baseY + Math.max(10, baseR * 0.13) + (1 - spec.scale) * baseR * 0.07,
+        w,
+        h: w * 0.88,
+        hue: spec.hue,
+        sat: spec.sat,
+        l: spec.l,
+        ribbonHue: spec.ribbonHue,
+        ribbonSat: 90,
+        ribbonL: 62,
+        phase: Math.random() * TAU,
+        opened: false,
+        openT: 0,
+        wish: GIFT_WISHES[i % GIFT_WISHES.length],
+      });
+    });
+  }
+
+  function loadWishes() {
+    try {
+      const raw = localStorage.getItem(WISH_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.slice(-24) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveWishes() {
+    try {
+      localStorage.setItem(WISH_KEY, JSON.stringify(wishStars.slice(-24)));
+    } catch (e) { /* bỏ qua nếu trình duyệt chặn lưu trữ */ }
+  }
+
+  function restoreWishes() {
+    wishStars.length = 0;
+    for (const item of loadWishes()) {
+      if (!item || typeof item.text !== "string") continue;
+      wishStars.push({
+        text: item.text,
+        xf: typeof item.xf === "number" ? item.xf : 0.2 + Math.random() * 0.6,
+        yf: typeof item.yf === "number" ? item.yf : 0.1 + Math.random() * 0.28,
+        color: typeof item.color === "number" ? item.color : pickColor(),
+        phase: Math.random() * TAU,
+        spawn: -100,
+      });
+    }
   }
 
   function resize() {
@@ -254,6 +442,21 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     layout();
     buildScene();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
   }
 
   function ellipseGlow(x, y, rx, ry, center, mid) {
@@ -305,12 +508,6 @@
       "rgba(90,80,200,0.025)"
     );
     aurora(cx, baseY + H * 0.02, baseR * 4.6, "rgba(255,190,90,0.055)", "rgba(255,150,60,0.02)");
-
-    const horizon = ctx.createLinearGradient(0, baseY + H * 0.04, 0, H);
-    horizon.addColorStop(0, "rgba(120,180,255,0.05)");
-    horizon.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = horizon;
-    ctx.fillRect(0, baseY + H * 0.03, W, H);
   }
 
   function drawStars(t) {
@@ -548,6 +745,356 @@
     ctx.restore();
   }
 
+  /* ------------------------------ Hộp quà ------------------------------ */
+
+  function drawBow(x, y, r, g) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = `hsl(${g.ribbonHue},${g.ribbonSat}%,${Math.min(92, g.ribbonL + 8)}%)`;
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.rotate(dir * 0.36);
+      ctx.beginPath();
+      ctx.ellipse(dir * r * 0.46, 0, r * 0.5, r * 0.28, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(1.5, r * 0.2), 0, TAU);
+    ctx.fillStyle = `hsl(${g.ribbonHue},${g.ribbonSat}%,${Math.max(22, g.ribbonL - 12)}%)`;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGifts(t, dt) {
+    for (const g of gifts) {
+      if (g.opened) g.openT = Math.min(1, g.openT + dt * 0.055);
+
+      const bob = reduceMotion ? 0 : Math.sin(t * 1.15 + g.phase) * 1.2;
+      const w = g.w, h = g.h;
+      const bx = g.x, by = g.y + bob;
+      const left = bx - w / 2;
+      const top = by - h;
+      const bodyTop = top + h * 0.2;
+      const bodyH = h * 0.8;
+      const ribW = Math.max(3.5, w * 0.17);
+
+      // bóng đổ
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath();
+      ctx.ellipse(bx, by + 2, w * 0.62, Math.max(2.6, h * 0.15), 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+
+      // thân hộp
+      const grad = ctx.createLinearGradient(left, bodyTop, left + w, by);
+      grad.addColorStop(0, `hsl(${g.hue},${g.sat}%,${g.l + 8}%)`);
+      grad.addColorStop(0.5, `hsl(${g.hue},${g.sat}%,${Math.max(16, g.l - 8)}%)`);
+      grad.addColorStop(1, `hsl(${g.hue},${g.sat}%,${Math.max(10, g.l - 20)}%)`);
+      roundRect(left, bodyTop, w, bodyH, Math.min(4, w * 0.09));
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // viền sáng
+      ctx.strokeStyle = `hsla(${g.hue},${g.sat}%,${Math.min(92, g.l + 40)}%,0.30)`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // ánh sáng bên trong khi mở
+      if (g.openT > 0.02) {
+        const ease = g.openT * g.openT * (3 - 2 * g.openT);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const glow = ctx.createRadialGradient(bx, bodyTop, 0, bx, bodyTop, w * 0.95);
+        glow.addColorStop(0, `rgba(255,242,200,${0.72 * ease})`);
+        glow.addColorStop(0.45, `rgba(255,190,90,${0.30 * ease})`);
+        glow.addColorStop(1, "rgba(255,160,60,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(bx, bodyTop, w * 0.95, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // dây ruy-băng dọc
+      ctx.fillStyle = `hsl(${g.ribbonHue},${g.ribbonSat}%,${g.ribbonL}%)`;
+      ctx.fillRect(bx - ribW / 2, bodyTop, ribW, bodyH);
+      ctx.fillStyle = "rgba(255,255,255,0.20)";
+      ctx.fillRect(bx - ribW / 2 + 0.8, bodyTop, Math.max(1, ribW * 0.3), bodyH);
+
+      // dây ruy-băng ngang
+      ctx.fillStyle = `hsl(${g.ribbonHue},${g.ribbonSat}%,${Math.max(24, g.ribbonL - 4)}%)`;
+      ctx.fillRect(left, bodyTop + bodyH * 0.44, w, ribW * 0.85);
+
+      // nắp hộp (bật lên khi mở)
+      const ease = g.openT * g.openT * (3 - 2 * g.openT);
+      const lidH = h * 0.24;
+      const lidW = w * 1.1;
+      ctx.save();
+      ctx.translate(bx, top + lidH / 2 - ease * h * 0.62);
+      ctx.rotate(-ease * 0.8);
+      const lg = ctx.createLinearGradient(-lidW / 2, 0, lidW / 2, 0);
+      lg.addColorStop(0, `hsl(${g.hue},${g.sat}%,${g.l + 14}%)`);
+      lg.addColorStop(0.6, `hsl(${g.hue},${g.sat}%,${g.l + 2}%)`);
+      lg.addColorStop(1, `hsl(${g.hue},${g.sat}%,${Math.max(14, g.l - 14)}%)`);
+      roundRect(-lidW / 2, -lidH / 2, lidW, lidH, Math.min(3, lidH * 0.28));
+      ctx.fillStyle = lg;
+      ctx.fill();
+      ctx.strokeStyle = `hsla(${g.hue},${g.sat}%,${Math.min(94, g.l + 45)}%,0.38)`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = `hsl(${g.ribbonHue},${g.ribbonSat}%,${g.ribbonL}%)`;
+      ctx.fillRect(-ribW / 2, -lidH / 2, ribW, lidH);
+
+      drawBow(0, -lidH / 2 - 1.5, w * 0.34, g);
+
+      // tia sáng lấp lánh trên nắp
+      const shine = 0.5 + 0.5 * Math.sin(t * 1.9 + g.phase * 1.7);
+      if (shine > 0.55) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = (shine - 0.55) * 1.3;
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.beginPath();
+        ctx.arc(-lidW * 0.24, -lidH * 0.1, Math.max(0.8, w * 0.03), 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+
+  function giftAt(x, y) {
+    for (let i = gifts.length - 1; i >= 0; i--) {
+      const g = gifts[i];
+      const padX = Math.max(8, g.w * 0.14);
+      const top = g.y - g.h - g.h * 0.55;
+      if (x >= g.x - g.w / 2 - padX && x <= g.x + g.w / 2 + padX && y >= top && y <= g.y + 12) {
+        return g;
+      }
+    }
+    return null;
+  }
+
+  function allGiftsOpened() {
+    return gifts.length > 0 && gifts.every((g) => g.opened);
+  }
+
+  /* --------------------------- Điều ước --------------------------- */
+
+  function drawWishStars(t) {
+    if (!wishStars.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const s of wishStars) {
+      const x = s.xf * W;
+      const y = s.yf * H;
+      const age = Math.max(0, t - (s.spawn || 0));
+      const grow = Math.min(1, age / 1.1);
+      if (grow <= 0) continue;
+      const pop = 1 + Math.sin(grow * Math.PI) * 0.5 * (1 - grow * 0.5);
+      const tw = 0.55 + 0.45 * Math.sin(t * 2.2 + s.phase);
+      const r = (2.2 + Math.sin(t * 0.7 + s.phase) * 0.35) * grow * pop;
+
+      drawGlow(x, y, r * 1.5, s.color, (0.35 + 0.5 * tw) * grow, 4.2);
+
+      ctx.globalAlpha = (0.5 + 0.5 * tw) * grow;
+      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.lineWidth = 1;
+      const ray = r * 3.2;
+      ctx.beginPath();
+      ctx.moveTo(x - ray, y);
+      ctx.lineTo(x + ray, y);
+      ctx.moveTo(x, y - ray);
+      ctx.lineTo(x, y + ray);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  function wishAt(x, y) {
+    for (let i = wishStars.length - 1; i >= 0; i--) {
+      const s = wishStars[i];
+      const dx = x - s.xf * W;
+      const dy = y - s.yf * H;
+      if (dx * dx + dy * dy <= 24 * 24) return s;
+    }
+    return null;
+  }
+
+  const cardWrap = document.getElementById("cardWrap");
+  const cardText = document.getElementById("cardText");
+  const cardEyebrow = document.getElementById("cardEyebrow");
+  const wishForm = document.getElementById("wishForm");
+  const wishInput = document.getElementById("wishInput");
+
+  function showCard(eyebrow, text) {
+    cardEyebrow.textContent = eyebrow;
+    cardText.textContent = text;
+    cardWrap.classList.add("on");
+  }
+
+  function hideCard() {
+    cardWrap.classList.remove("on");
+  }
+
+  document.getElementById("cardClose").addEventListener("click", hideCard);
+  cardWrap.addEventListener("click", (event) => {
+    if (event.target === cardWrap) hideCard();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideCard();
+  });
+
+  let celebrated = false;
+
+  function openGift(g) {
+    if (!g.opened) {
+      g.opened = true;
+      burst(g.x, g.y - g.h * 0.85, g.ribbonHue, reduceMotion ? 24 : 52, 3.4);
+    }
+
+    let text = g.wish;
+    if (allGiftsOpened()) {
+      if (!celebrated) {
+        celebrated = true;
+        for (let i = 0; i < 5; i++) {
+          burst(W * (0.18 + Math.random() * 0.64), H * (0.16 + Math.random() * 0.3));
+        }
+      }
+      text += "\n\nBạn đã mở hết 5 hộp quà.\nChúc bạn một Giáng sinh an lành và một năm mới như ý.";
+      showCard("HỘP QUÀ CUỐI CÙNG", text);
+      return;
+    }
+    showCard("MỞ HỘP QUÀ", text);
+  }
+
+  function addWish(text) {
+    const clean = text.replace(/\s+/g, " ").trim().slice(0, 90);
+    if (!clean) return;
+
+    const target = {
+      xf: 0.14 + Math.random() * 0.72,
+      yf: 0.10 + Math.random() * 0.30,
+      color: pickColor(),
+    };
+
+    if (reduceMotion) {
+      finalizeWish(clean, target);
+      return;
+    }
+
+    wishFlights.push({
+      text: clean,
+      target,
+      x: W / 2 + (Math.random() * 60 - 30),
+      y: H - Math.max(72, H * 0.09),
+      t: 0,
+      dur: 2.6 + Math.random() * 0.4,
+      wobble: Math.random() * TAU,
+    });
+
+    // ánh sáng bật lên lúc vừa thả
+    burst(W / 2, H - Math.max(72, H * 0.09), PALETTE[target.color].h, reduceMotion ? 12 : 26, 1.4);
+  }
+
+  function finalizeWish(text, target) {
+    const star = {
+      text,
+      xf: target.xf,
+      yf: target.yf,
+      color: target.color,
+      phase: Math.random() * TAU,
+      spawn: performance.now() / 1000,
+    };
+    wishStars.push(star);
+    if (wishStars.length > 24) wishStars.shift();
+    saveWishes();
+
+    burst(target.xf * W, target.yf * H, PALETTE[target.color].h, reduceMotion ? 20 : 54, 2.6);
+    showCard("ĐIỀU ƯỚC ĐÃ BAY LÊN TRỜI", text);
+  }
+
+  /* Điều ước bay từ ô nhập lên trời rồi hoá thành sao */
+  function drawWishFlights(t, dt) {
+    if (!wishFlights.length) return;
+
+    for (let i = wishFlights.length - 1; i >= 0; i--) {
+      const f = wishFlights[i];
+      f.t += dt / 60;
+      const p = Math.min(1, f.t / f.dur);
+      const ease = 1 - Math.pow(1 - p, 2.3);
+
+      const tx = f.target.xf * W;
+      const ty = f.target.yf * H;
+      const x = f.x + (tx - f.x) * ease + Math.sin(t * 2.6 + f.wobble) * 16 * (1 - p);
+      const y = f.y + (ty - f.y) * ease;
+      const scale = 1 - 0.5 * ease;
+      const alpha = p < 0.78 ? 1 : Math.max(0, 1 - (p - 0.78) / 0.22);
+
+      // vệt sáng theo sau
+      for (let k = 0; k < 2; k++) {
+        sparks.push({
+          x: x + (Math.random() * 12 - 6),
+          y: y + (Math.random() * 12 - 6) + 6,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: 0.25 + Math.random() * 0.6,
+          life: 1,
+          decay: 0.016 + Math.random() * 0.012,
+          hue: PALETTE[f.target.color].h + (Math.random() * 24 - 12),
+          size: 0.8 + Math.random() * 1.2,
+        });
+      }
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      drawGlow(x, y, 6 * scale, f.target.color, 0.95 * alpha, 5.5);
+
+      // quầng sáng mềm
+      const halo = ctx.createRadialGradient(x, y, 0, x, y, 46 * scale);
+      halo.addColorStop(0, `rgba(255,246,214,${0.34 * alpha})`);
+      halo.addColorStop(1, "rgba(255,220,150,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, y, 46 * scale, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+
+      // chữ điều ước bay theo
+      const label = f.text.length > 46 ? f.text.slice(0, 46) + "…" : f.text;
+      const fs = Math.max(12, Math.min(18, W * 0.015));
+      ctx.save();
+      ctx.globalAlpha = alpha * (0.55 + 0.45 * (1 - p));
+      ctx.font = `600 ${fs}px "Segoe UI", "Trebuchet MS", system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(255,196,96,0.85)";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = "rgba(255,244,214,0.97)";
+      ctx.fillText(label, x, y - 14 * scale);
+      ctx.restore();
+
+      if (p >= 1) {
+        finalizeWish(f.text, f.target);
+        wishFlights.splice(i, 1);
+      }
+    }
+
+    if (sparks.length > 1200) sparks.splice(0, sparks.length - 1200);
+  }
+
+  wishForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    addWish(wishInput.value);
+    wishInput.value = "";
+    wishInput.blur();
+  });
+
+  /* --------------------------- Hiệu ứng khác --------------------------- */
+
   function drawSnow(list, t, dt) {
     ctx.save();
     ctx.fillStyle = "#eaf6ff";
@@ -568,12 +1115,13 @@
     ctx.restore();
   }
 
-  function burst(x, y, hue) {
-    const count = reduceMotion ? 26 : 62;
+  function burst(x, y, hue, count, speedBoost) {
+    const n = count || (reduceMotion ? 26 : 62);
+    const boost = speedBoost || 1;
     const baseHue = hue != null ? hue : PALETTE[Math.floor(Math.random() * 4)].h;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < n; i++) {
       const angle = Math.random() * TAU;
-      const speed = 1.1 + Math.random() * 5.2;
+      const speed = (1.1 + Math.random() * 5.2) * boost;
       sparks.push({
         x, y,
         vx: Math.cos(angle) * speed,
@@ -584,7 +1132,7 @@
         size: 1 + Math.random() * 1.8,
       });
     }
-    flash = Math.min(1, flash + 0.35);
+    flash = Math.min(1, flash + 0.28);
   }
 
   function drawSparks(dt) {
@@ -640,6 +1188,9 @@
     drawLights(t);
     drawBaubles(t);
     drawStar(t);
+    drawGifts(t, dt);
+    drawWishStars(t);
+    drawWishFlights(t, dt);
     drawSnow(snowFront, t, dt);
     drawSparks(dt);
     drawFlash();
@@ -649,7 +1200,29 @@
 
   canvas.addEventListener("pointerdown", (event) => {
     const rect = canvas.getBoundingClientRect();
-    burst(event.clientX - rect.left, event.clientY - rect.top);
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    const gift = giftAt(x, y);
+    if (gift) {
+      openGift(gift);
+      return;
+    }
+
+    const wish = wishAt(x, y);
+    if (wish) {
+      showCard("ĐIỀU ƯỚC CỦA BẠN", wish.text);
+      return;
+    }
+
+    burst(x, y);
+  });
+
+  canvas.addEventListener("pointermove", (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    canvas.style.cursor = giftAt(x, y) || wishAt(x, y) ? "pointer" : "crosshair";
   });
 
   let resizeTimer = 0;
@@ -658,6 +1231,7 @@
     resizeTimer = setTimeout(resize, 150);
   });
 
+  restoreWishes();
   resize();
   requestAnimationFrame((now) => {
     last = now;
