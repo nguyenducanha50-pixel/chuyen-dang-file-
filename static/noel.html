@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cây thông Noel lung linh</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23020812'/%3E%3Cpath%20d='M32%207l7%2017%2019%202-14%2012%204%2019-16-10-16%2010%204-19L6%2026l19-2z'%20fill='%23ffd470'/%3E%3C/svg%3E">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -44,8 +45,8 @@
   .badge {
     margin-top: 4px;
     padding: 7px 18px;
-    font-size: clamp(0.62rem, 1.6vw, 0.78rem);
-    letter-spacing: 0.32em;
+    font-size: clamp(0.6rem, 1.55vw, 0.78rem);
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     color: #ffe6ae;
     border: 1px solid rgba(255, 214, 140, 0.35);
@@ -54,6 +55,8 @@
     box-shadow: 0 0 24px rgba(255, 200, 110, 0.12), inset 0 0 16px rgba(255, 220, 160, 0.06);
     backdrop-filter: blur(6px);
     animation: badgePulse 4.5s ease-in-out infinite;
+    max-width: calc(100vw - 28px);
+    white-space: nowrap;
   }
   @keyframes badgePulse {
     0%, 100% { box-shadow: 0 0 18px rgba(255, 200, 110, 0.10), inset 0 0 12px rgba(255, 220, 160, 0.05); }
@@ -87,10 +90,10 @@
     margin: 2px 0 0;
     font-size: clamp(0.64rem, 1.45vw, 0.78rem);
     letter-spacing: 0.16em;
-    color: rgba(255, 235, 190, 0.45);
+    color: rgba(255, 235, 190, 0.62);
     animation: hintPulse 2.8s ease-in-out infinite;
   }
-  @keyframes hintPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+  @keyframes hintPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
   .wish-form {
     display: flex;
@@ -212,6 +215,48 @@
   }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
+  .hud {
+    position: fixed;
+    right: clamp(10px, 2.2vw, 22px);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 5;
+    pointer-events: auto;
+  }
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 140, 0.28);
+    background: rgba(10, 20, 32, 0.5);
+    color: #ffe6ae;
+    font: inherit;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: background 0.2s, border-color 0.2s, transform 0.12s, color 0.2s;
+  }
+  .hud-btn:hover { background: rgba(24, 38, 56, 0.74); border-color: rgba(255, 214, 140, 0.5); }
+  .hud-btn:active { transform: scale(0.94); }
+  .hud-btn[aria-pressed="false"] { color: rgba(255, 230, 174, 0.42); border-color: rgba(255, 214, 140, 0.16); }
+  .hud-icon { font-size: 1rem; line-height: 1; }
+
+  @media (max-width: 640px), (max-height: 560px) {
+    .hud-label { display: none; }
+    .hud-btn { min-width: 36px; height: 36px; padding: 0; }
+    .badge { font-size: 0.55rem; letter-spacing: 0.13em; padding: 6px 12px; }
+  }
+
   @media (max-height: 620px) {
     .sub { display: none; }
     .hint { display: none; }
@@ -227,7 +272,7 @@
 <div class="vignette"></div>
 
 <div class="overlay">
-  <div class="badge">&#10022; Noel 2026 &#10022;</div>
+  <div class="badge" id="badge">&#10022; Noel 2026 &#10022;</div>
   <div class="bottom">
     <h1>GIÁNG SINH AN LÀNH</h1>
     <p class="sub">Chúc bạn một mùa lễ ấm áp, bình an và rực rỡ</p>
@@ -238,6 +283,21 @@
       <button type="submit">Thả lên trời</button>
     </form>
   </div>
+</div>
+
+<div class="hud" id="hud">
+  <button class="hud-btn" id="btnMusic" type="button" aria-pressed="true" title="Bật/tắt nhạc (M)">
+    <span class="hud-icon" id="musicIcon">&#9835;</span><span class="hud-label" id="musicLabel">Nhạc</span>
+  </button>
+  <button class="hud-btn" id="btnFull" type="button" title="Toàn màn hình (F)">
+    <span class="hud-icon">&#9974;</span>
+  </button>
+  <button class="hud-btn" id="btnGift" type="button" title="Mở một hộp quà (G)">
+    <span class="hud-icon">&#127873;</span>
+  </button>
+  <button class="hud-btn" id="btnSpark" type="button" title="Bắn pháo hoa (Space)">
+    <span class="hud-icon">&#10024;</span>
+  </button>
 </div>
 
 <div class="card-wrap" id="cardWrap" role="dialog" aria-live="polite">
@@ -287,6 +347,7 @@
   const gifts = [];
   const wishStars = [];
   const wishFlights = [];
+  const meteors = [];
 
   const glowSprites = PALETTE.map(makeGlowSprite);
 
@@ -549,6 +610,51 @@
       "rgba(90,80,200,0.025)"
     );
     aurora(cx, baseY + H * 0.02, baseR * 4.6, "rgba(255,190,90,0.055)", "rgba(255,150,60,0.02)");
+    drawMoon(t);
+  }
+
+  /* Trăng tròn dịu sáng trên nền trời */
+  function drawMoon(t) {
+    const r = Math.max(22, Math.min(W, H) * 0.052);
+    const mx = W * 0.845 + Math.sin(t * 0.06) * 6;
+    const my = H * 0.135 + Math.cos(t * 0.05) * 4;
+    const pulse = 0.86 + 0.14 * Math.sin(t * 0.9);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const halo = ctx.createRadialGradient(mx, my, r * 0.55, mx, my, r * 4.2);
+    halo.addColorStop(0, `rgba(255,248,222,${0.20 * pulse})`);
+    halo.addColorStop(0.35, `rgba(210,228,255,${0.09 * pulse})`);
+    halo.addColorStop(1, "rgba(160,200,255,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(mx, my, r * 4.2, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    const disc = ctx.createRadialGradient(mx - r * 0.32, my - r * 0.34, r * 0.12, mx, my, r);
+    disc.addColorStop(0, "#fffdf2");
+    disc.addColorStop(0.55, "#f6efd6");
+    disc.addColorStop(1, "#d9d3bd");
+    ctx.fillStyle = disc;
+    ctx.beginPath();
+    ctx.arc(mx, my, r, 0, TAU);
+    ctx.fill();
+
+    // vài vết lốm đốm mờ trên mặt trăng
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = "#9aa3b5";
+    const spots = [
+      [-0.34, -0.18, 0.17], [0.12, -0.36, 0.12], [0.3, 0.16, 0.2],
+      [-0.08, 0.34, 0.11], [0.02, 0.02, 0.09],
+    ];
+    for (const s of spots) {
+      ctx.beginPath();
+      ctx.arc(mx + s[0] * r, my + s[1] * r, s[2] * r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawStars(t) {
@@ -1356,6 +1462,7 @@
       g.everOpened = true;
       g.currentWish = GIFT_WISHES[(g.wishIdx + g.opens - 1) % GIFT_WISHES.length];
       burst(g.x, g.y - g.h * 0.85, g.ribbonHue, reduceMotion ? 24 : 52, 3.4);
+      sfx("gift");
 
       if (!celebrated && gifts.length && gifts.every((x) => x.everOpened)) {
         celebrated = true;
@@ -1398,6 +1505,7 @@
 
     // ánh sáng bật lên lúc vừa thả
     burst(startX, startY, PALETTE[target.color].h, 24, 1.3);
+    sfx("wish");
   }
 
   function finalizeWish(target) {
@@ -1488,6 +1596,7 @@
 
   wishForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    kickAudio();
     addWish(wishInput.value);
     wishInput.value = "";
     wishInput.blur();
@@ -1511,6 +1620,53 @@
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, TAU);
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* Sao băng vạch ngang trời */
+  function drawMeteors(t, dt) {
+    if (meteors.length < 3 && Math.random() < dt * 0.0016) {
+      meteors.push({
+        x: W * (0.18 + Math.random() * 0.78),
+        y: -24,
+        vx: (Math.random() < 0.5 ? -1 : 1) * (2.0 + Math.random() * 1.6),
+        vy: 3.0 + Math.random() * 1.8,
+        life: 1,
+        hue: Math.random() < 0.72 ? 45 : 190,
+      });
+    }
+    if (!meteors.length) return;
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.x += m.vx * dt * 1.7;
+      m.y += m.vy * dt * 1.7;
+      m.life -= dt * 0.0065;
+      if (m.life <= 0 || m.y > H * 0.85 || m.x < -120 || m.x > W + 120) {
+        meteors.splice(i, 1);
+        continue;
+      }
+
+      const mag = Math.hypot(m.vx, m.vy) || 1;
+      const len = 40 + 130 * m.life;
+      const tx = m.x - (m.vx / mag) * len;
+      const ty = m.y - (m.vy / mag) * len;
+      const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+      grad.addColorStop(0, `hsla(${m.hue},100%,94%,${0.92 * m.life})`);
+      grad.addColorStop(0.45, `hsla(${m.hue},100%,80%,${0.34 * m.life})`);
+      grad.addColorStop(1, `hsla(${m.hue},100%,70%,0)`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+
+      drawGlow(m.x, m.y, 2.6, m.hue > 100 ? 2 : 0, 0.85 * m.life, 4.4);
     }
     ctx.restore();
   }
@@ -1583,6 +1739,7 @@
 
     drawSky(t);
     drawStars(t);
+    drawMeteors(t, dt);
     drawGarland(t);
     drawSanta(t);
     drawSnow(snowBack, t, dt);
@@ -1602,6 +1759,7 @@
   }
 
   canvas.addEventListener("pointerdown", (event) => {
+    kickAudio();
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
@@ -1623,12 +1781,278 @@
     burst(x, y);
   });
 
+  /* Bụi sao lấp lánh theo con trỏ */
+  let lastDust = 0;
+  let dustAcc = 0;
+  const DUST_HUES = [45, 52, 38, 190, 320];
+
   canvas.addEventListener("pointermove", (event) => {
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     canvas.style.cursor = giftAt(x, y) || wishAt(x, y) ? "pointer" : "crosshair";
+
+    if (reduceMotion) return;
+    const now = performance.now();
+    if (now - lastDust < 26) return;
+    lastDust = now;
+    dustAcc = (dustAcc + 1) % 3;
+    if (dustAcc) return;
+
+    sparks.push({
+      x: x + (Math.random() * 16 - 8),
+      y: y + (Math.random() * 16 - 8),
+      vx: (Math.random() - 0.5) * 0.55,
+      vy: -0.18 - Math.random() * 0.5,
+      life: 1,
+      decay: 0.032 + Math.random() * 0.024,
+      hue: DUST_HUES[(Math.random() * DUST_HUES.length) | 0],
+      size: 0.8 + Math.random() * 1.1,
+    });
   });
+
+  /* ======================= Âm thanh Giáng sinh ======================= */
+
+  const STEP = 0.3;
+  const MELODY = [
+    [64, 1], [64, 1], [64, 2],
+    [64, 1], [64, 1], [64, 2],
+    [64, 1], [67, 1], [60, 1.5], [62, 0.5], [64, 4],
+    [65, 1], [65, 1], [65, 1.5], [65, 0.5],
+    [65, 1], [64, 1], [64, 1], [64, 0.5], [64, 0.5],
+    [64, 1], [62, 1], [62, 1], [64, 1],
+    [62, 2], [67, 2],
+    [0, 2],
+  ];
+
+  let actx = null;
+  let musicGain = null;
+  let soundOn = true;
+  try {
+    if (localStorage.getItem("pdf2office_noel_sound") === "0") soundOn = false;
+  } catch (e) { /* chế độ riêng tư chặn localStorage */ }
+  let musicTimer = 0;
+  let audioReady = false;
+
+  function getAudio() {
+    if (actx) {
+      if (actx.state === "suspended") {
+        const p = actx.resume();
+        if (p && p.catch) p.catch(() => {});
+      }
+      return actx;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      actx = new AC();
+      musicGain = actx.createGain();
+      musicGain.gain.value = soundOn ? 0.16 : 0.0001;
+      musicGain.connect(actx.destination);
+    } catch (e) {
+      actx = null;
+      musicGain = null;
+      return null;
+    }
+    return actx;
+  }
+
+  function tone(midi, when, dur, vol, type) {
+    if (!actx || !musicGain) return;
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    const start = Math.max(when, actx.currentTime + 0.01);
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(gain);
+    gain.connect(musicGain);
+    osc.start(start);
+    osc.stop(start + dur + 0.04);
+  }
+
+  function bell(when, midi, vol) {
+    tone(midi, when, 0.85, vol || 0.14, "sine");
+    tone(midi + 12, when, 0.45, (vol || 0.14) * 0.35, "sine");
+  }
+
+  function scheduleLoop() {
+    if (!actx || !soundOn || musicTimer) return;
+    let when = actx.currentTime + 0.1;
+    const start = when;
+
+    tone(48, when, 2.6, 0.05, "sine");
+
+    for (const entry of MELODY) {
+      const midi = entry[0];
+      const dur = entry[1] * STEP;
+      if (midi > 0) {
+        tone(midi, when, Math.min(0.55, dur * 1.7), 0.13, "triangle");
+        if (Math.random() < 0.3) bell(when, midi + 12, 0.04);
+      }
+      when += dur;
+    }
+
+    const loopMs = Math.max(400, (when - start) * 1000);
+    musicTimer = setTimeout(() => {
+      musicTimer = 0;
+      scheduleLoop();
+    }, Math.max(300, loopMs - 220));
+  }
+
+  function stopMusic() {
+    clearTimeout(musicTimer);
+    musicTimer = 0;
+  }
+
+  function ensureAudio() {
+    const ac = getAudio();
+    if (!ac) return;
+    audioReady = true;
+    if (musicGain) musicGain.gain.setTargetAtTime(soundOn ? 0.16 : 0.0001, ac.currentTime, 0.15);
+    if (soundOn) scheduleLoop();
+  }
+
+  function kickAudio() {
+    const ac = getAudio();
+    if (!ac) return;
+    const go = () => {
+      if (!audioReady) ensureAudio();
+      else if (soundOn && !musicTimer) scheduleLoop();
+    };
+    if (ac.state === "running") {
+      go();
+      return;
+    }
+    const p = ac.resume();
+    if (p && p.then) p.then(go).catch(() => {});
+    else go();
+  }
+
+  function sfx(kind) {
+    if (!soundOn || !actx) return;
+    const now = actx.currentTime + 0.01;
+    const notes = kind === "gift" ? [72, 76, 79, 84]
+      : kind === "wish" ? [67, 72, 76, 79, 84]
+        : kind === "star" ? [84, 88, 91]
+          : [76, 79, 84];
+    notes.forEach((midi, i) => bell(now + i * 0.065, midi, 0.1));
+  }
+
+  function paintSound() {
+    const btn = document.getElementById("btnMusic");
+    const icon = document.getElementById("musicIcon");
+    const label = document.getElementById("musicLabel");
+    if (btn) btn.setAttribute("aria-pressed", String(soundOn));
+    if (icon) icon.textContent = soundOn ? "♫" : "✕";
+    if (label) label.textContent = soundOn ? "Nhạc" : "Tắt";
+  }
+
+  function setSound(on) {
+    soundOn = on;
+    try {
+      localStorage.setItem("pdf2office_noel_sound", on ? "1" : "0");
+    } catch (e) { /* bỏ qua */ }
+    paintSound();
+    if (!audioReady) {
+      if (on) ensureAudio();
+      return;
+    }
+    const ac = getAudio();
+    if (!ac) return;
+    if (musicGain) musicGain.gain.setTargetAtTime(on ? 0.16 : 0.0001, ac.currentTime, 0.12);
+    if (on) scheduleLoop();
+    else stopMusic();
+  }
+
+  paintSound();
+
+  /* ======================= HUD + phím tắt ======================= */
+
+  function toggleFullscreen() {
+    try {
+      const doc = document;
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        const ex = doc.exitFullscreen || doc.webkitExitFullscreen;
+        if (ex) {
+          const p = ex.call(doc);
+          if (p && p.catch) p.catch(() => {});
+        }
+      } else {
+        const el = doc.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          const p = req.call(el);
+          if (p && p.catch) p.catch(() => {});
+        }
+      }
+    } catch (e) { /* trình duyệt chặn toàn màn hình */ }
+  }
+
+  function openRandomGift() {
+    if (!gifts.length) return;
+    openGift(gifts[Math.floor(Math.random() * gifts.length)]);
+  }
+
+  function randomFireworks() {
+    for (let i = 0; i < 3; i++) {
+      burst(W * (0.18 + Math.random() * 0.64), H * (0.12 + Math.random() * 0.32), null, reduceMotion ? 16 : 46);
+    }
+  }
+
+  const btnMusic = document.getElementById("btnMusic");
+  const btnFull = document.getElementById("btnFull");
+  const btnGift = document.getElementById("btnGift");
+  const btnSpark = document.getElementById("btnSpark");
+
+  if (btnMusic) btnMusic.addEventListener("click", () => { kickAudio(); setSound(!soundOn); });
+  if (btnFull) btnFull.addEventListener("click", toggleFullscreen);
+  if (btnGift) btnGift.addEventListener("click", () => { kickAudio(); openRandomGift(); });
+  if (btnSpark) btnSpark.addEventListener("click", () => { kickAudio(); randomFireworks(); });
+
+  window.addEventListener("keydown", (ev) => {
+    const tag = ev.target && ev.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const key = ev.key;
+    if (key === "m" || key === "M") { kickAudio(); setSound(!soundOn); }
+    else if (key === "f" || key === "F") toggleFullscreen();
+    else if (key === "g" || key === "G") { kickAudio(); openRandomGift(); }
+    else if (key === " " || key === "Spacebar") { ev.preventDefault(); kickAudio(); randomFireworks(); }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopMusic();
+      if (musicGain && actx) musicGain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.1);
+    } else if (soundOn && audioReady) {
+      if (musicGain && actx) musicGain.gain.setTargetAtTime(0.16, actx.currentTime, 0.2);
+      scheduleLoop();
+    }
+  });
+
+  /* ======================= Badge đếm ngày tới Noel ======================= */
+
+  function updateBadge() {
+    const badge = document.getElementById("badge");
+    if (!badge) return;
+    const now = new Date();
+    const year = now.getFullYear();
+    const xmas = new Date(year, 11, 25, 0, 0, 0);
+    if (now.getTime() >= new Date(year, 11, 25, 23, 59, 59).getTime()) {
+      xmas.setFullYear(year + 1);
+    }
+    const days = Math.max(0, Math.ceil((xmas.getTime() - now.getTime()) / 86400000));
+    badge.textContent = days === 0
+      ? "✦ CHÚC MỪNG GIÁNG SINH ✦"
+      : `✦ NOEL ${xmas.getFullYear()} · CÒN ${days} NGÀY ✦`;
+  }
+
+  updateBadge();
+  setInterval(updateBadge, 60000);
 
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
