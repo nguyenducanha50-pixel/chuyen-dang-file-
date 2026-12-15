@@ -227,6 +227,7 @@
     transition: -webkit-clip-path 0.95s cubic-bezier(0.65, 0, 0.35, 1);
     transition: clip-path 0.95s cubic-bezier(0.65, 0, 0.35, 1);
   }
+  .intro:focus { outline: none; }
   .intro.done {
     -webkit-clip-path: circle(0% at 50% 46%);
     clip-path: circle(0% at 50% 46%);
@@ -465,7 +466,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<div class="intro" id="intro" role="status" aria-label="Đang thắp sáng cây thông Noel">
+<div class="intro" id="intro" role="button" tabindex="0" aria-label="Chạm để mở cây thông Noel">
   <div class="intro-snow" aria-hidden="true">
     <i style="--x:5%;--d:-0.6s;--t:3.6s;--s:3px"></i>
     <i style="--x:12%;--d:-1.8s;--t:4.4s;--s:2px"></i>
@@ -492,8 +493,8 @@
     </div>
   </div>
   <div class="intro-flash" aria-hidden="true"></div>
-  <p class="intro-text">Đang thắp sáng cây thông&hellip;</p>
-  <p class="intro-tip">Chạm để mở ngay</p>
+  <p class="intro-text">Chạm để mở cây thông</p>
+  <p class="intro-tip">Nhấn chuột, chạm hoặc bấm phím bất kỳ</p>
 </div>
 <noscript><style>.intro { display: none !important; }</style></noscript>
 
@@ -610,7 +611,7 @@
     }
 
     lights.length = 0;
-    const lightCount = Math.max(95, Math.min(190, Math.round(baseR * 1.45)));
+    const lightCount = Math.max(68, Math.min(140, Math.round(baseR * 0.86)));
     for (let i = 0; i < lightCount; i++) {
       const t = (i + 0.5) / lightCount;
       lights.push({
@@ -623,7 +624,7 @@
     }
 
     glints.length = 0;
-    const glintCount = Math.round(lightCount * 0.48);
+    const glintCount = Math.round(lightCount * 0.42);
     for (let i = 0; i < glintCount; i++) {
       glints.push({
         t: 0.05 + Math.random() * 0.93,
@@ -646,7 +647,7 @@
     }
 
     treeSparkles.length = 0;
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 20; i++) {
       treeSparkles.push({
         t: 0.08 + Math.random() * 0.86,
         angle: 0.2 * Math.PI + Math.random() * 0.6 * Math.PI,
@@ -2052,49 +2053,50 @@
         let size = dot * (0.58 + 0.42 * covN);
         let color;
         let glow = null;
-        let glowR = 1.9;
+        let glowR = 1.8;
         let glowMul = 1;
 
         const light = (0.3 * s.r + 0.59 * s.g + 0.11 * s.b) / 255;
         const mx = Math.max(s.r, s.g, s.b);
         const mn = Math.min(s.r, s.g, s.b);
         const sat = mx > 0 ? (mx - mn) / mx : 0;
-        const snowCell = light > 0.43 && sat < 0.3 && s.cov > 0.45;
+        const snowCell = light > 0.45 && sat < 0.29 && s.cov > 0.5;
         const edge = s.cov < 0.9;
         const hueBase = 135 + 8.5 * tierWave + (s.b - s.r) * 0.12 + (s.g - s.r) * 0.05;
 
-        if (r < 0.006) {
-          // LED trắng
+        if (r < 0.0035) {
+          // LED trắng (thưa)
           color = "rgba(255,255,255,0.95)";
-          glow = "rgba(255,255,255,0.36)";
-          size = dot * 1.06;
-        } else if (r < 0.042) {
-          // LED màu
-          const h = LED_HUES[(rnd() * LED_HUES.length) | 0];
-          color = "hsl(" + h + "," + (84 + jitter * 12).toFixed(0) + "%," + (56 + jitter * 16).toFixed(0) + "%)";
-          glow = "hsla(" + h + ",92%,62%,0.34)";
+          glow = "rgba(255,255,255,0.34)";
           size = dot * 1.02;
+        } else if (r < 0.021) {
+          // LED màu (vừa phải, điểm xuyết trên nền lá xanh)
+          const h = LED_HUES[(rnd() * LED_HUES.length) | 0];
+          color = "hsl(" + h + "," + (84 + jitter * 12).toFixed(0) + "%," + (58 + jitter * 16).toFixed(0) + "%)";
+          glow = "hsla(" + h + ",92%,62%,0.3)";
+          size = dot * 0.98;
+          glowR = 1.7;
         } else if (snowCell) {
           // tuyết đọng trên cành: ô LED trắng xanh
           color = "hsl(200," + (30 + jitter * 14).toFixed(0) + "%,88%)";
-          glow = "rgba(190,225,255,0.24)";
-          glowR = 1.7;
-          glowMul = 0.7;
-        } else if (r < 0.086) {
+          glow = "rgba(190,225,255,0.2)";
+          glowR = 1.55;
+          glowMul = 0.65;
+        } else if (r < 0.056) {
           // ô tắt, chìm vào khe tối giữa các cành
-          color = "hsl(" + hueBase.toFixed(0) + ",62%,11%)";
-          size *= 0.84;
+          color = "hsl(" + hueBase.toFixed(0) + ",62%,10%)";
+          size *= 0.82;
         } else {
           // ô xanh: độ sáng lấy từ tán lá thật (đỉnh cành sáng, khe cành tối)
           const hue = hueBase + (jitter - 0.5) * 7;
-          let L = 25 + light * 102 + (rnd() - 0.5) * 8;
-          if (edge) L += 9;
-          L = Math.max(20, Math.min(68, L));
-          color = "hsl(" + hue.toFixed(0) + "," + (66 + jitter * 22).toFixed(0) + "%," + L.toFixed(0) + "%)";
-          if (L > 56 && rnd() < 0.42) {
-            glow = "hsla(" + hue.toFixed(0) + ",82%,55%,0.2)";
-            glowR = 1.75;
-            glowMul = 0.5;
+          let L = 23 + light * 98 + (rnd() - 0.5) * 7;
+          if (edge) L += 8;
+          L = Math.max(19, Math.min(65, L));
+          color = "hsl(" + hue.toFixed(0) + "," + (64 + jitter * 22).toFixed(0) + "%," + L.toFixed(0) + "%)";
+          if (L > 58 && rnd() < 0.22) {
+            glow = "hsla(" + hue.toFixed(0) + ",82%,55%,0.16)";
+            glowR = 1.6;
+            glowMul = 0.45;
           }
         }
 
@@ -2234,15 +2236,15 @@
       const p = projectLight(light);
       const front = Math.sin(light.angle + spinPhase);
       const twinkle = 0.5 + 0.5 * Math.sin(t * 2.6 + light.phase);
-      const alpha = (front < 0 ? 0.26 : 0.95) * (0.42 + 0.58 * twinkle);
-      drawGlow(p.x, p.y, light.size * (front < 0 ? 0.8 : 1), light.color, alpha, 3.2);
+      const alpha = (front < 0 ? 0.22 : 0.9) * (0.36 + 0.64 * twinkle);
+      drawGlow(p.x, p.y, light.size * (front < 0 ? 0.8 : 1), light.color, alpha, 2.9);
     }
 
     for (const g of glints) {
       if (Math.sin(g.angle + spinPhase) < 0.1) continue;
       const p = projectLight(g);
       const twinkle = 0.5 + 0.5 * Math.sin(t * 3.4 + g.phase);
-      drawGlow(p.x, p.y, g.size, g.color, 0.1 + 0.4 * twinkle, 2.4);
+      drawGlow(p.x, p.y, g.size, g.color, 0.08 + 0.36 * twinkle, 2.3);
     }
 
     // đốm sáng lấp lánh trên tán cây
@@ -3122,17 +3124,14 @@
   (function introCurtain() {
     const intro = document.getElementById("intro");
     if (!intro) return;
-    let done = false;
+    let opened = false;
 
     const cleanup = () => {
-      window.removeEventListener("pointerdown", onSkip, true);
-      window.removeEventListener("keydown", onSkip, true);
-      window.removeEventListener("wheel", onSkip, true);
+      window.removeEventListener("pointerdown", onActivate, true);
+      window.removeEventListener("keydown", onActivate, true);
     };
 
     const finish = () => {
-      if (done) return;
-      done = true;
       intro.classList.add("done");
       setTimeout(() => {
         if (intro.parentNode) intro.parentNode.removeChild(intro);
@@ -3140,28 +3139,28 @@
       }, reduceMotion ? 280 : 1000);
     };
 
-    const openNow = (fast) => {
-      if (done || intro.classList.contains("open")) return;
+    const open = () => {
+      if (opened) return;
+      opened = true;
       intro.classList.add("open");
-      setTimeout(finish, fast ? 140 : (reduceMotion ? 180 : 580));
+      setTimeout(finish, reduceMotion ? 180 : 580);
     };
 
-    function onSkip(ev) {
-      if (done) return;
+    function onActivate(ev) {
+      if (opened) return;
       if (ev.type === "keydown") {
         const k = ev.key || "";
         if (k === "Tab" || k === "Shift" || k === "Control" || k === "Alt" || k === "Meta" || k === "CapsLock") return;
       }
+      if (ev.type === "pointerdown" && ev.button > 0) return;
       ev.preventDefault();
       ev.stopPropagation();
-      openNow(true);
+      open();
     }
 
-    window.addEventListener("pointerdown", onSkip, { capture: true, passive: false });
-    window.addEventListener("keydown", onSkip, true);
-    window.addEventListener("wheel", onSkip, { capture: true, passive: false });
-
-    setTimeout(() => openNow(false), reduceMotion ? 420 : 1500);
+    window.addEventListener("pointerdown", onActivate, { capture: true, passive: false });
+    window.addEventListener("keydown", onActivate, true);
+    // Không hẹn giờ tự mở: màn mở đầu chờ người dùng tự bấm / chạm / nhấn phím.
   })();
 
   /* ======================= Badge đếm ngày tới Noel ======================= */
