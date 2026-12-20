@@ -540,14 +540,16 @@
   .cal-sheet.cal-leaf {
     z-index: 3;
     pointer-events: none;
-    animation: calLeafFall 0.54s cubic-bezier(0.34, 0.06, 0.56, 1) both;
+    animation: calLeafFall 0.72s cubic-bezier(0.32, 0.05, 0.52, 1) both;
   }
   @keyframes calLeafFall {
     0% { transform: rotateX(0deg) translate3d(0, 0, 0) rotateZ(0deg); opacity: 1; }
-    14% { transform: rotateX(-14deg) translate3d(0, 1px, 0) rotateZ(-1.5deg); opacity: 1; }
-    42% { transform: rotateX(26deg) translate3d(calc(var(--dx, 0px) * 0.3), 22px, 0) rotateZ(calc(var(--dz, 0deg) * 0.35)); opacity: 0.92; }
-    62% { opacity: 0.8; }
-    100% { transform: rotateX(78deg) translate3d(var(--dx, 0px), 160px, 0) rotateZ(var(--dz, 0deg)); opacity: 0; }
+    10% { transform: rotateX(-20deg) translate3d(0, -2px, 0) rotateZ(-2deg); opacity: 1; }
+    28% { transform: rotateX(16deg) translate3d(calc(var(--dx, 0px) * 0.18), 10px, 0) rotateZ(calc(var(--dz, 0deg) * 0.3)); opacity: 1; }
+    48% { transform: rotateX(46deg) translate3d(calc(var(--dx, 0px) * 0.5), 46px, 0) rotateZ(calc(var(--dz, 0deg) * -0.55)); opacity: 0.96; }
+    68% { transform: rotateX(64deg) translate3d(calc(var(--dx, 0px) * 0.8), 94px, 0) rotateZ(calc(var(--dz, 0deg) * 0.85)); opacity: 0.8; }
+    86% { opacity: 0.38; }
+    100% { transform: rotateX(84deg) translate3d(var(--dx, 0px), 180px, 0) rotateZ(var(--dz, 0deg)); opacity: 0; }
   }
   .cal-ring {
     position: absolute;
@@ -633,16 +635,74 @@
     text-shadow: 0 0 18px rgba(255, 196, 100, 0.55), 0 2px 10px rgba(0, 0, 0, 0.6);
     opacity: 0;
   }
-  .cal.landed + .cal-caption { animation: captionIn 0.42s ease-out 0.06s forwards; }
+  .cal.landed ~ .cal-caption { animation: captionIn 0.42s ease-out 0.15s forwards; }
   @keyframes captionIn {
     0% { opacity: 0; transform: translate(-50%, 10px) scale(0.94); }
     100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
   }
-  .intro.boom .cal.landed + .cal-caption { animation: captionOut 0.16s ease-in forwards; }
+  .intro.boom .cal.landed ~ .cal-caption { animation: captionOut 0.16s ease-in forwards; }
   @keyframes captionOut {
     0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
     100% { opacity: 0; transform: translate(-50%, 4px) scale(0.94); }
   }
+  /* Hiệu ứng xé lịch: mẩu giấy, tia sáng ở vòng kẹp, sao vàng bung ra */
+  .cal-fx { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+  .cal-bit {
+    position: absolute;
+    display: block;
+    border-radius: 1.5px;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    will-change: transform, opacity;
+  }
+  .cal-bit.paper { background: linear-gradient(135deg, #fff8e7, #f3d9a8); }
+  .cal-bit.gold { background: linear-gradient(135deg, #fff1bf, #f0b64f); }
+  .cal-bit.red { background: linear-gradient(135deg, #f0526a, #a8142e); }
+  .cal-bit.green { background: linear-gradient(135deg, #b8f5c9, #3fb865); }
+  .cal-bit.sky { background: linear-gradient(135deg, #e8f6ff, #7fc4ff); }
+  .cal-glint {
+    position: absolute;
+    display: block;
+    width: 92px;
+    height: 4px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(255, 240, 200, 0), rgba(255, 250, 232, 0.98) 45%, rgba(255, 220, 150, 0.85) 60%, rgba(255, 240, 200, 0));
+    box-shadow: 0 0 14px rgba(255, 226, 160, 0.9), 0 0 26px rgba(255, 190, 90, 0.5);
+    will-change: transform, opacity;
+  }
+  .cal-star {
+    position: absolute;
+    display: block;
+    color: #ffe7a6;
+    line-height: 1;
+    font-style: normal;
+    pointer-events: none;
+    text-shadow: 0 0 10px rgba(255, 210, 120, 0.95), 0 0 20px rgba(255, 170, 60, 0.6);
+    will-change: transform, opacity;
+  }
+  .cal-sub {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 30px);
+    width: 320px;
+    margin: 0;
+    transform: translate(-50%, 6px);
+    text-align: center;
+    font-size: clamp(0.62rem, 1.75vw, 0.76rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 230, 190, 0.78);
+    text-shadow: 0 0 16px rgba(255, 196, 100, 0.35), 0 2px 8px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+  }
+  .intro.open .cal-sub { animation: subIn 0.5s ease-out 0.42s both; }
+  @keyframes subIn {
+    0% { opacity: 0; transform: translate(-50%, 8px); }
+    100% { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .cal.landed ~ .cal-sub { animation: captionOut 0.12s ease-in forwards; }
   .intro-text {
     position: absolute;
     left: 0;
@@ -751,6 +811,8 @@
       <div class="cal-ring"></div>
       <div class="cal-sparks"><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i></div>
     </div>
+    <div class="cal-fx" id="calFx" aria-hidden="true"></div>
+    <p class="cal-sub">Lật từng tờ lịch · đón Giáng sinh</p>
     <p class="cal-caption">Giáng sinh đã về!</p>
   </div>
   <div class="intro-flash" aria-hidden="true"></div>
@@ -3388,6 +3450,7 @@
     const cal = document.getElementById("cal");
     const calSheet = document.getElementById("calSheet");
     const calNum = document.getElementById("calNum");
+    const calFx = document.getElementById("calFx");
     let opened = false;
 
     const cleanup = () => {
@@ -3414,6 +3477,104 @@
       return out;
     }
 
+    function spawnBits(parent, ox, oy, count, big) {
+      if (!parent || !parent.animate) return;
+      const kinds = big
+        ? ["gold", "paper", "red", "green", "sky", "gold"]
+        : ["paper", "gold", "red", "paper", "gold"];
+      for (let k = 0; k < count; k++) {
+        const bit = document.createElement("i");
+        bit.className = "cal-bit " + kinds[(k + Math.floor(Math.random() * kinds.length)) % kinds.length];
+        const size = (big ? 4.5 : 3) + Math.random() * (big ? 4.5 : 4);
+        bit.style.width = size.toFixed(1) + "px";
+        bit.style.height = (size * (0.8 + Math.random() * 1.1)).toFixed(1) + "px";
+        bit.style.left = ox + "px";
+        bit.style.top = oy + "px";
+        parent.appendChild(bit);
+        const ang = big ? Math.random() * Math.PI * 2 : -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+        const dist = big ? 70 + Math.random() * 190 : 26 + Math.random() * 42;
+        const dx = Math.cos(ang) * dist;
+        const dy = Math.sin(ang) * dist + (big ? 40 + Math.random() * 40 : 24 + Math.random() * 26);
+        const rot = (Math.random() * 2 - 1) * (big ? 520 : 200);
+        const dur = big ? 720 + Math.random() * 320 : 560 + Math.random() * 220;
+        const anim = bit.animate([
+          { transform: "translate(-50%, -50%) rotate(0deg) scale(0.6)", opacity: 0 },
+          { opacity: 1, offset: 0.12 },
+          { opacity: 0.95, offset: 0.58 },
+          {
+            transform: "translate(calc(-50% + " + dx.toFixed(1) + "px), calc(-50% + " + dy.toFixed(1) + "px)) rotate(" + rot.toFixed(0) + "deg) scale(1)",
+            opacity: 0
+          }
+        ], { duration: dur, easing: big ? "cubic-bezier(0.16, 0.72, 0.3, 1)" : "cubic-bezier(0.2, 0.65, 0.45, 1)", fill: "forwards" });
+        anim.onfinish = () => {
+          if (bit.parentNode) bit.parentNode.removeChild(bit);
+        };
+      }
+    }
+
+    function starBurst(count, rMin, rMax, big) {
+      if (!calFx || !calFx.animate) return;
+      for (let k = 0; k < count; k++) {
+        const s = document.createElement("i");
+        s.className = "cal-star";
+        s.textContent = "✦";
+        s.style.fontSize = ((big ? 9 : 7) + Math.random() * (big ? 11 : 8)).toFixed(1) + "px";
+        s.style.left = "75px";
+        s.style.top = "93px";
+        calFx.appendChild(s);
+        const a = (k / count) * Math.PI * 2 + (big ? Math.random() * 0.5 : 0);
+        const r = rMin + Math.random() * (rMax - rMin);
+        const dx = Math.cos(a) * r;
+        const dy = Math.sin(a) * r + (big ? 30 + Math.random() * 26 : 0);
+        const rot = (Math.random() * 2 - 1) * (big ? 180 : 90);
+        const dur = (big ? 760 : 640) + Math.random() * 260;
+        const anim = s.animate([
+          { transform: "translate(-50%, -50%) rotate(0deg) scale(0.2)", opacity: 0 },
+          {
+            transform: "translate(calc(-50% + " + (dx * 0.55).toFixed(1) + "px), calc(-50% + " + (dy * 0.55).toFixed(1) + "px)) rotate(" + (rot * 0.4).toFixed(0) + "deg) scale(1.15)",
+            opacity: 1,
+            offset: 0.35
+          },
+          {
+            transform: "translate(calc(-50% + " + dx.toFixed(1) + "px), calc(-50% + " + dy.toFixed(1) + "px)) rotate(" + rot.toFixed(0) + "deg) scale(0.55)",
+            opacity: 0
+          }
+        ], { duration: dur, easing: "cubic-bezier(0.18, 0.75, 0.32, 1)", fill: "forwards" });
+        anim.onfinish = () => {
+          if (s.parentNode) s.parentNode.removeChild(s);
+        };
+      }
+    }
+
+    function tearFx() {
+      if (!calFx || !calFx.animate) return;
+      const ox = 24 + Math.random() * 102;
+      const oy = 20 + Math.random() * 16;
+      spawnBits(calFx, ox, oy, 5, false);
+      const glint = document.createElement("i");
+      glint.className = "cal-glint";
+      glint.style.left = ox.toFixed(1) + "px";
+      glint.style.top = oy.toFixed(1) + "px";
+      calFx.appendChild(glint);
+      const ga = glint.animate([
+        { transform: "translate(-50%, -50%) scaleX(0.25)", opacity: 0 },
+        { transform: "translate(-50%, -50%) scaleX(1)", opacity: 1, offset: 0.35 },
+        { transform: "translate(-50%, -50%) scaleX(1.3)", opacity: 0 }
+      ], { duration: 360, easing: "ease-out", fill: "forwards" });
+      ga.onfinish = () => {
+        if (glint.parentNode) glint.parentNode.removeChild(glint);
+      };
+      const rings = cal ? cal.querySelector(".cal-rings") : null;
+      if (rings && rings.animate) {
+        rings.animate([
+          { transform: "rotate(0deg) translateY(0)" },
+          { transform: "rotate(-3.2deg) translateY(-1.5px)", offset: 0.3 },
+          { transform: "rotate(2.2deg) translateY(0.5px)", offset: 0.65 },
+          { transform: "rotate(0deg) translateY(0)" }
+        ], { duration: 280, easing: "ease-out" });
+      }
+    }
+
     function peelSheet(nextDate) {
       if (!cal || !calSheet) return;
       const leaf = calSheet.cloneNode(true);
@@ -3421,12 +3582,14 @@
       const leafNum = leaf.querySelector(".cal-num");
       if (leafNum) leafNum.removeAttribute("id");
       leaf.classList.add("cal-leaf");
-      leaf.style.setProperty("--dx", ((Math.random() * 2 - 1) * 18).toFixed(1) + "px");
-      leaf.style.setProperty("--dz", ((Math.random() * 2 - 1) * 10).toFixed(1) + "deg");
+      const drift = (24 + Math.random() * 28) * (Math.random() < 0.5 ? -1 : 1);
+      leaf.style.setProperty("--dx", drift.toFixed(1) + "px");
+      leaf.style.setProperty("--dz", ((Math.random() * 2 - 1) * 15).toFixed(1) + "deg");
       cal.appendChild(leaf);
+      tearFx();
       setTimeout(() => {
         if (leaf.parentNode) leaf.parentNode.removeChild(leaf);
-      }, 760);
+      }, 980);
       if (calNum) calNum.textContent = String(nextDate);
     }
 
@@ -3439,17 +3602,20 @@
         return;
       }
       calNum.textContent = String(dates[0]);
-      const STEP = 155;
-      const FIRST = 560;
-      const LAND_AFTER = 480;
-      const HOLD = 470;
-      const BOOM_TO_DONE = 270;
+      const STEP = 310;
+      const FIRST = 660;
+      const LAND_AFTER = 580;
+      const HOLD = 720;
+      const BOOM_TO_DONE = 380;
 
       const landThenBoom = (delay) => {
         setTimeout(() => {
           cal.classList.add("landed");
+          starBurst(10, 58, 102, false);
           setTimeout(() => {
             intro.classList.add("boom");
+            starBurst(14, 76, 200, true);
+            spawnBits(calFx, 75, 93, 16, true);
             setTimeout(finish, BOOM_TO_DONE);
           }, HOLD);
         }, delay);
