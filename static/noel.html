@@ -283,8 +283,14 @@
     transition: opacity 0.35s ease, transform 0.95s cubic-bezier(0.16, 0.9, 0.3, 1);
   }
   .intro.open .intro-rays {
-    opacity: 1;
+    opacity: 0.48;
     transform: translate(-50%, -50%) scale(1);
+  }
+  .intro.boom .intro-rays {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.35);
+    filter: brightness(1.5);
+    transition-duration: 0.36s, 0.42s;
   }
   .intro-stage {
     position: absolute;
@@ -373,8 +379,13 @@
   }
   .gift-bow::before { left: 0; transform: rotate(-24deg); }
   .gift-bow::after { right: 0; transform: rotate(24deg); }
-  .intro.open .gift { animation: none; transform: translateX(-50%); }
+  .intro.open .gift { transform: translateX(-50%); animation: giftOut 0.46s ease-in 0.1s both; }
   .intro.open .gift-lid { transform: translate(-12px, -54px) rotate(-22deg); }
+  @keyframes giftOut {
+    0% { transform: translateX(-50%) scale(1); opacity: 1; }
+    35% { transform: translateX(-50%) translateY(-5px) scale(1.08); opacity: 1; }
+    100% { transform: translateX(-50%) translateY(16px) scale(0.55); opacity: 0; }
+  }
   .intro.open .intro-glow { opacity: 0; animation: none; }
   .intro.done .gift {
     transform: translateX(-50%) scale(0.86);
@@ -389,11 +400,248 @@
     background: radial-gradient(circle at 50% 46%,
       rgba(255, 249, 228, 0.98) 0%, rgba(255, 216, 144, 0.7) 28%, rgba(255, 190, 90, 0) 66%);
   }
-  .intro.open .intro-flash { animation: introFlash 0.9s ease-out forwards; }
+  .intro.open .intro-flash { animation: introFlash 0.5s ease-out forwards; }
+  .intro.boom .intro-flash { animation: introFlash 0.72s ease-out forwards; }
   @keyframes introFlash {
     0% { opacity: 0; }
     18% { opacity: 1; }
     100% { opacity: 0; }
+  }
+  /* ------------------- Lịch lật tờ rơi 20 → 25/12 rồi bùng nổ ------------------- */
+  .cal-stage {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 150px;
+    height: 186px;
+    margin: -93px 0 0 -75px;
+    perspective: 900px;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .intro.open .cal-stage { opacity: 1; visibility: visible; }
+  .cal {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-2.6deg);
+    transform-style: preserve-3d;
+  }
+  .intro.open .cal { animation: calIn 0.42s cubic-bezier(0.18, 0.9, 0.26, 1.14) 0.16s both; }
+  @keyframes calIn {
+    0% { opacity: 0; transform: translate3d(0, 46px, -140px) rotate(-10deg) scale(0.62); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-2.6deg) scale(1); }
+  }
+  .cal-sheet {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 12px 12px 14px 14px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 55%),
+      repeating-linear-gradient(180deg, rgba(170, 110, 50, 0.05) 0 1px, rgba(255, 255, 255, 0) 1px 14px),
+      linear-gradient(180deg, #fff8e7 0%, #ffecca 58%, #f6d9a8 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(140, 84, 20, 0.16),
+      inset 0 -12px 22px rgba(190, 120, 30, 0.16),
+      0 20px 30px rgba(0, 0, 0, 0.5);
+    transform-origin: 50% 0%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .cal-sheet::after {
+    content: "";
+    position: absolute;
+    inset: 52px 8px 8px;
+    border: 1px solid rgba(190, 120, 60, 0.22);
+    border-radius: 7px;
+    pointer-events: none;
+  }
+  .cal-head {
+    position: relative;
+    height: 44px;
+    padding-top: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #fff3df;
+    text-shadow: 0 1px 2px rgba(60, 0, 0, 0.55);
+    background: linear-gradient(180deg, #e2334e 0%, #c11c38 55%, #99122b 100%);
+    box-shadow: 0 2px 6px rgba(110, 10, 20, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+  .cal-head::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 3px;
+    border-bottom: 1px dashed rgba(255, 236, 205, 0.45);
+  }
+  .cal-day {
+    position: relative;
+    height: 106px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cal-num {
+    display: inline-block;
+    font-size: 82px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: #b1122f;
+    background: linear-gradient(180deg, #dc2142 0%, #ad102c 60%, #7c0a20 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.75)) drop-shadow(0 4px 6px rgba(120, 20, 20, 0.22));
+  }
+  .cal-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 11px;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #9a6a2c;
+  }
+  .cal-rings {
+    position: absolute;
+    left: 0;
+    top: -9px;
+    width: 100%;
+    height: 24px;
+    padding: 0 15px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .cal-rings i {
+    display: block;
+    width: 11px;
+    height: 25px;
+    border-radius: 6px;
+    border: 2.5px solid #e6c27a;
+    background: linear-gradient(90deg, rgba(255, 240, 200, 0.55), rgba(150, 100, 35, 0.28));
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(80, 50, 10, 0.35);
+  }
+  .cal-sheet.cal-leaf {
+    z-index: 3;
+    pointer-events: none;
+    animation: calLeafFall 0.54s cubic-bezier(0.34, 0.06, 0.56, 1) both;
+  }
+  @keyframes calLeafFall {
+    0% { transform: rotateX(0deg) translate3d(0, 0, 0) rotateZ(0deg); opacity: 1; }
+    14% { transform: rotateX(-14deg) translate3d(0, 1px, 0) rotateZ(-1.5deg); opacity: 1; }
+    42% { transform: rotateX(26deg) translate3d(calc(var(--dx, 0px) * 0.3), 22px, 0) rotateZ(calc(var(--dz, 0deg) * 0.35)); opacity: 0.92; }
+    62% { opacity: 0.8; }
+    100% { transform: rotateX(78deg) translate3d(var(--dx, 0px), 160px, 0) rotateZ(var(--dz, 0deg)); opacity: 0; }
+  }
+  .cal-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 156px;
+    height: 190px;
+    margin: -95px 0 0 -78px;
+    border-radius: 18px;
+    border: 2px solid rgba(255, 214, 130, 0.9);
+    box-shadow: 0 0 26px rgba(255, 190, 90, 0.75), inset 0 0 22px rgba(255, 200, 110, 0.5);
+    opacity: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .cal.landed .cal-ring { animation: calRing 0.56s ease-out both; }
+  @keyframes calRing {
+    0% { opacity: 0; transform: scale(0.72); }
+    40% { opacity: 1; transform: scale(1.08); }
+    100% { opacity: 0.42; transform: scale(1.2); }
+  }
+  .intro.boom .cal-ring { animation: calRingBoom 0.46s ease-out forwards; }
+  @keyframes calRingBoom {
+    0% { opacity: 0.95; transform: scale(1.15); border-width: 3px; }
+    100% { opacity: 0; transform: scale(2.5); border-width: 1px; }
+  }
+  .cal-sparks { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+  .cal-sparks i {
+    position: absolute;
+    font-style: normal;
+    font-size: 15px;
+    line-height: 1;
+    color: #ffe29a;
+    text-shadow: 0 0 12px rgba(255, 200, 100, 0.95), 0 0 24px rgba(255, 170, 60, 0.6);
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  .cal-sparks i:nth-child(1) { left: -22px; top: -6px; font-size: 18px; --r: -25deg; }
+  .cal-sparks i:nth-child(2) { right: -26px; top: 24px; font-size: 13px; --r: 20deg; }
+  .cal-sparks i:nth-child(3) { left: -30px; top: 96px; font-size: 14px; --r: 18deg; }
+  .cal-sparks i:nth-child(4) { right: -18px; bottom: 38px; font-size: 19px; --r: -18deg; }
+  .cal-sparks i:nth-child(5) { left: 18px; top: -26px; font-size: 12px; --r: -30deg; }
+  .cal-sparks i:nth-child(6) { right: 10px; bottom: -24px; font-size: 14px; --r: 26deg; }
+  .cal.landed .cal-sparks i { animation: sparkPop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .cal.landed .cal-sparks i:nth-child(2n) { animation-delay: 0.07s; }
+  .cal.landed .cal-sparks i:nth-child(3n) { animation-delay: 0.12s; }
+  @keyframes sparkPop {
+    0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+    55% { opacity: 1; transform: scale(1.25) rotate(var(--r, 0deg)); }
+    100% { opacity: 0.85; transform: scale(1) rotate(var(--r, 0deg)); }
+  }
+  .intro.open .cal.landed { animation: calLand 0.5s cubic-bezier(0.2, 1.25, 0.35, 1) both; }
+  @keyframes calLand {
+    0% { transform: rotate(-2.6deg) scale(1); }
+    45% { transform: rotate(-1.2deg) scale(1.13); }
+    100% { transform: rotate(-2.2deg) scale(1.05); }
+  }
+  .intro.open.boom .cal { animation: calBoom 0.34s cubic-bezier(0.3, 0, 0.72, 0.4) both; }
+  @keyframes calBoom {
+    0% { transform: rotate(-2.2deg) scale(1.05); opacity: 1; }
+    32% { transform: rotate(0deg) scale(1.24); opacity: 1; }
+    100% { transform: rotate(3deg) scale(1.72); opacity: 0; }
+  }
+  .cal.landed .cal-num { animation: numPop 0.46s cubic-bezier(0.2, 1.3, 0.35, 1) 0.04s both; }
+  @keyframes numPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.16); }
+    100% { transform: scale(1.02); }
+  }
+  .cal-caption {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 30px);
+    width: 280px;
+    margin: 0;
+    transform: translate(-50%, 8px);
+    text-align: center;
+    font-size: clamp(0.72rem, 2vw, 0.9rem);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ffe6ae;
+    text-shadow: 0 0 18px rgba(255, 196, 100, 0.55), 0 2px 10px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+  }
+  .cal.landed + .cal-caption { animation: captionIn 0.42s ease-out 0.06s forwards; }
+  @keyframes captionIn {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.94); }
+    100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  .intro.boom .cal.landed + .cal-caption { animation: captionOut 0.16s ease-in forwards; }
+  @keyframes captionOut {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, 4px) scale(0.94); }
   }
   .intro-text {
     position: absolute;
@@ -428,7 +676,7 @@
     50% { opacity: 1; }
   }
   .intro.open .intro-text,
-  .intro.open .intro-tip { opacity: 0; }
+  .intro.open .intro-tip { animation: none; opacity: 0; }
 
   @media (prefers-reduced-motion: reduce) {
     .intro, .intro * { animation: none !important; }
@@ -491,6 +739,19 @@
       <div class="gift-lid"><span class="gift-bow"></span></div>
       <div class="gift-box"></div>
     </div>
+  </div>
+  <div class="cal-stage" aria-hidden="true">
+    <div class="cal" id="cal">
+      <div class="cal-sheet" id="calSheet">
+        <div class="cal-head">THÁNG 12</div>
+        <div class="cal-day"><span class="cal-num" id="calNum">20</span></div>
+        <div class="cal-foot">&#10022; GIÁNG SINH &#10022;</div>
+      </div>
+      <div class="cal-rings"><i></i><i></i><i></i><i></i></div>
+      <div class="cal-ring"></div>
+      <div class="cal-sparks"><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i></div>
+    </div>
+    <p class="cal-caption">Giáng sinh đã về!</p>
   </div>
   <div class="intro-flash" aria-hidden="true"></div>
   <p class="intro-text">Chạm để mở cây thông</p>
@@ -3124,6 +3385,9 @@
   (function introCurtain() {
     const intro = document.getElementById("intro");
     if (!intro) return;
+    const cal = document.getElementById("cal");
+    const calSheet = document.getElementById("calSheet");
+    const calNum = document.getElementById("calNum");
     let opened = false;
 
     const cleanup = () => {
@@ -3139,11 +3403,74 @@
       }, reduceMotion ? 280 : 1000);
     };
 
+    // Tờ lịch lật từ ngày hiện tại (hoặc 20) đến 25/12; tối đa 6 tờ.
+    function calendarDates() {
+      const now = new Date();
+      const m = now.getMonth();
+      const d = now.getDate();
+      const start = (m === 11 && d >= 20 && d <= 25) ? d : 20;
+      const out = [];
+      for (let day = start; day <= 25; day++) out.push(day);
+      return out;
+    }
+
+    function peelSheet(nextDate) {
+      if (!cal || !calSheet) return;
+      const leaf = calSheet.cloneNode(true);
+      leaf.removeAttribute("id");
+      const leafNum = leaf.querySelector(".cal-num");
+      if (leafNum) leafNum.removeAttribute("id");
+      leaf.classList.add("cal-leaf");
+      leaf.style.setProperty("--dx", ((Math.random() * 2 - 1) * 18).toFixed(1) + "px");
+      leaf.style.setProperty("--dz", ((Math.random() * 2 - 1) * 10).toFixed(1) + "deg");
+      cal.appendChild(leaf);
+      setTimeout(() => {
+        if (leaf.parentNode) leaf.parentNode.removeChild(leaf);
+      }, 760);
+      if (calNum) calNum.textContent = String(nextDate);
+    }
+
+    function runCalendar() {
+      const dates = calendarDates();
+      if (!cal || !calNum) { setTimeout(finish, 320); return; }
+      if (reduceMotion) {
+        calNum.textContent = String(dates[dates.length - 1]);
+        setTimeout(finish, 420);
+        return;
+      }
+      calNum.textContent = String(dates[0]);
+      const STEP = 155;
+      const FIRST = 560;
+      const LAND_AFTER = 480;
+      const HOLD = 470;
+      const BOOM_TO_DONE = 270;
+
+      const landThenBoom = (delay) => {
+        setTimeout(() => {
+          cal.classList.add("landed");
+          setTimeout(() => {
+            intro.classList.add("boom");
+            setTimeout(finish, BOOM_TO_DONE);
+          }, HOLD);
+        }, delay);
+      };
+
+      if (dates.length <= 1) { landThenBoom(FIRST + 140); return; }
+      let idx = 0;
+      const tick = () => {
+        peelSheet(dates[idx + 1]);
+        idx++;
+        if (idx >= dates.length - 1) { landThenBoom(LAND_AFTER); return; }
+        setTimeout(tick, STEP);
+      };
+      setTimeout(tick, FIRST);
+    }
+
     const open = () => {
       if (opened) return;
       opened = true;
       intro.classList.add("open");
-      setTimeout(finish, reduceMotion ? 180 : 580);
+      runCalendar();
     };
 
     function onActivate(ev) {
