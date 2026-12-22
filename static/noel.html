@@ -738,6 +738,21 @@
   .intro.open .intro-text,
   .intro.open .intro-tip { animation: none; opacity: 0; }
 
+  /* Điện thoại: bỏ backdrop-filter / animation chữ tốn GPU để đỡ lag, đỡ nóng máy */
+  @media (max-width: 700px), (pointer: coarse) {
+    .badge, .wish-form input, .toast, .hud-btn {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .badge { background: rgba(10, 20, 32, 0.66); animation: none; }
+    .hud-btn { background: rgba(10, 20, 32, 0.78); }
+    .wish-form input { background: rgba(8, 16, 26, 0.86); }
+    .toast { background: rgba(10, 20, 32, 0.94); }
+    h1 { animation: none; filter: none; }
+    .hint { animation: none; opacity: 0.8; }
+    .vignette { display: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .intro, .intro * { animation: none !important; }
     .intro { transition-duration: 0.3s; }
@@ -830,6 +845,14 @@
   const TAU = Math.PI * 2;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const WISH_KEY = "pdf2office_noel_wishes_v1";
+  const introEl = document.getElementById("intro");
+  const IS_MOBILE = (() => {
+    try {
+      return window.matchMedia("(pointer: coarse)").matches || Math.min(window.innerWidth, window.innerHeight) < 620;
+    } catch (e) {
+      return window.innerWidth < 700;
+    }
+  })();
 
   const PALETTE = [
     { h: 45,  s: 100, l: 62 },  // vàng ấm
@@ -842,6 +865,9 @@
   const WEIGHTS = [0.34, 0.22, 0.16, 0.12, 0.08, 0.08];
 
   let W = 0, H = 0, DPR = 1;
+  let DPR_CAP = IS_MOBILE ? 1.5 : 2;
+  let skyCanvas = null, skyCtx = null, skyT = -1e9;
+  let lastDraw = 0, perfAcc = 0, perfCount = 0, downgrades = 0;
   let cx = 0, topY = 0, baseY = 0, treeH = 0, baseR = 0;
   let treeTex = null;
   let treeBox = null;
@@ -906,7 +932,7 @@
 
   function buildScene() {
     stars.length = 0;
-    const starCount = Math.max(50, Math.round((W * H) / 11000));
+    const starCount = Math.max(IS_MOBILE ? 38 : 50, Math.round((W * H) / (IS_MOBILE ? 15000 : 11000)));
     for (let i = 0; i < starCount; i++) {
       stars.push({
         x: Math.random() * W,
@@ -934,7 +960,7 @@
     }
 
     lights.length = 0;
-    const lightCount = Math.max(68, Math.min(140, Math.round(baseR * 0.86)));
+    const lightCount = Math.max(IS_MOBILE ? 54 : 68, Math.min(IS_MOBILE ? 84 : 140, Math.round(baseR * (IS_MOBILE ? 0.6 : 0.86))));
     for (let i = 0; i < lightCount; i++) {
       const t = (i + 0.5) / lightCount;
       lights.push({
@@ -947,7 +973,7 @@
     }
 
     glints.length = 0;
-    const glintCount = Math.round(lightCount * 0.42);
+    const glintCount = Math.round(lightCount * (IS_MOBILE ? 0.28 : 0.42));
     for (let i = 0; i < glintCount; i++) {
       glints.push({
         t: 0.05 + Math.random() * 0.93,
@@ -959,7 +985,8 @@
     }
 
     baubles.length = 0;
-    for (let i = 0; i < 20; i++) {
+    const baubleCount = IS_MOBILE ? 15 : 20;
+    for (let i = 0; i < baubleCount; i++) {
       baubles.push({
         t: 0.2 + Math.random() * 0.72,
         angle: 0.16 * Math.PI + Math.random() * 0.68 * Math.PI,
@@ -970,7 +997,8 @@
     }
 
     treeSparkles.length = 0;
-    for (let i = 0; i < 20; i++) {
+    const sparkCount = IS_MOBILE ? 14 : 20;
+    for (let i = 0; i < sparkCount; i++) {
       treeSparkles.push({
         t: 0.08 + Math.random() * 0.86,
         angle: 0.2 * Math.PI + Math.random() * 0.6 * Math.PI,
@@ -1142,7 +1170,7 @@
   }
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, DPR_CAP);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * DPR);
@@ -1150,6 +1178,16 @@
     canvas.style.width = W + "px";
     canvas.style.height = H + "px";
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (IS_MOBILE) {
+      if (!skyCanvas) {
+        skyCanvas = document.createElement("canvas");
+        skyCtx = skyCanvas.getContext("2d", { alpha: false });
+      }
+      skyCanvas.width = canvas.width;
+      skyCanvas.height = canvas.height;
+      skyCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      skyT = -1e9;
+    }
     layout();
     buildScene();
   }
@@ -1263,6 +1301,20 @@
       ctx.fill();
     }
     ctx.restore();
+  }
+
+  /* Điện thoại: vẽ nền trời (gradient + cực quang + trăng) vào canvas phụ,
+     chỉ làm mới ~3 lần/giây vì các lớp này chuyển động rất chậm. */
+  function drawSkyCached(t) {
+    if (!IS_MOBILE || !skyCanvas || !skyCtx) { drawSky(t); return; }
+    if (Math.abs(t - skyT) >= 0.35) {
+      const real = ctx;
+      ctx = skyCtx;
+      drawSky(t);
+      ctx = real;
+      skyT = t;
+    }
+    ctx.drawImage(skyCanvas, 0, 0, W, H);
   }
 
   function drawStars(t) {
@@ -3310,13 +3362,39 @@
   }
 
   function frame(now) {
+    requestAnimationFrame(frame);
+
+    // Màn mở đầu còn che kín canvas → tạm dừng vẽ cảnh cho nhẹ máy
+    if (introEl && introEl.isConnected && !introEl.classList.contains("done")) {
+      last = now;
+      return;
+    }
+    // Điện thoại: giới hạn ~30 khung hình/giây
+    if (IS_MOBILE && now - lastDraw < 30) return;
+    const step = Math.max(1, now - lastDraw);
+    lastDraw = now;
     const dt = Math.min(2.5, (now - last) / 16.6667);
     last = now;
     const t = now / 1000;
     nowSec = t;
     spinPhase = reduceMotion ? 0.6 : t * 0.16;
 
-    drawSky(t);
+    // Máy vẫn chạy chậm (trung bình > 42ms/khung) → tự hạ độ phân giải canvas
+    if (step < 220) {
+      perfAcc += step;
+      perfCount++;
+      if (perfAcc > 2000) {
+        if (perfCount && perfAcc / perfCount > 42 && DPR > 1.01 && downgrades < 2) {
+          DPR_CAP = Math.max(1, DPR - 0.25);
+          downgrades++;
+          resize();
+        }
+        perfAcc = 0;
+        perfCount = 0;
+      }
+    }
+
+    drawSkyCached(t);
     drawStars(t);
     drawMeteors(t, dt);
     drawGarland(t);
@@ -3347,8 +3425,6 @@
     drawSnow(snowFront, t, dt);
     drawSparks(dt);
     drawFlash();
-
-    requestAnimationFrame(frame);
   }
 
   canvas.addEventListener("pointerdown", (event) => {
@@ -3690,9 +3766,14 @@
   });
 
   if (!reduceMotion) {
-    setTimeout(() => burst(W * 0.74, H * 0.22, 45), 1300);
+    const curtainUp = () => introEl && introEl.isConnected && !introEl.classList.contains("done");
+    const firstBurst = () => {
+      if (curtainUp()) { setTimeout(firstBurst, 600); return; }
+      burst(W * 0.74, H * 0.22, 45);
+    };
+    setTimeout(firstBurst, 1300);
     setInterval(() => {
-      if (!document.hidden) {
+      if (!document.hidden && !curtainUp()) {
         burst(W * (0.14 + Math.random() * 0.72), H * (0.1 + Math.random() * 0.34));
       }
     }, 11000);
