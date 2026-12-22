@@ -924,10 +924,18 @@
 
   function layout() {
     cx = W / 2;
-    topY = H * (H < 640 ? 0.10 : 0.115);
-    baseY = H * (H < 640 ? 0.68 : 0.70);
-    treeH = baseY - topY;
-    baseR = Math.min(W * 0.39, treeH * 0.44);
+    if (IS_MOBILE && H > W) {
+      // Điện thoại dựng: thu cây nhỏ lại cho cân đối, chừa không gian cho trời, tuần lộc và chữ
+      topY = H * 0.155;
+      baseY = H * 0.685;
+      treeH = baseY - topY;
+      baseR = Math.min(W * 0.33, treeH * 0.44);
+    } else {
+      topY = H * (H < 640 ? 0.10 : 0.115);
+      baseY = H * (H < 640 ? 0.68 : 0.70);
+      treeH = baseY - topY;
+      baseR = Math.min(W * 0.39, treeH * 0.44);
+    }
     buildTreeTexture();
   }
 
