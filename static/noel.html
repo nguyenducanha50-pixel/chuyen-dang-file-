@@ -785,9 +785,6 @@
   <button class="hud-btn" id="btnSpark" type="button" title="Bắn pháo hoa (Space)">
     <span class="hud-icon">&#10024;</span>
   </button>
-  <button class="hud-btn" id="btnSound" type="button" title="Tắt âm thanh (M)" aria-label="Bật/tắt âm thanh" aria-pressed="true">
-    <span class="hud-icon" id="soundIcon">&#128266;</span>
-  </button>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -3156,7 +3153,6 @@
     saveWishes();
 
     burst(target.xf * W, target.yf * H, PALETTE[target.color].h, reduceMotion ? 20 : 54, 2.6);
-    SFX.wish();
     toast("✨ Điều ước đã hoá thành một ngôi sao");
   }
 
@@ -3459,7 +3455,6 @@
     if (wish) {
       const p = starPos(wish, nowSec);
       burst(p.x, p.y, 45, 22, 1.5);
-      SFX.sparkle();
       toast("Một điều ước thầm kín ✨", 2200);
       return;
     }
@@ -3469,7 +3464,6 @@
       const sy = topY - treeH * 0.015;
       burst(cx, sy, 45, reduceMotion ? 20 : 70, 1.6);
       burst(cx, sy, 52, reduceMotion ? 12 : 36, 2.0);
-      SFX.star();
       toast("🌟 Ngôi sao ước nguyện lấp lánh!", 2200);
       return;
     }
@@ -3477,12 +3471,10 @@
     if (treeHit(x, y)) {
       treeBoost = 1;
       burst(x, y, 48, reduceMotion ? 14 : 34, 1.15);
-      SFX.chime();
       return;
     }
 
     burst(x, y);
-    SFX.firework();
   });
 
   /* Bụi sao lấp lánh theo con trỏ */
@@ -3516,180 +3508,6 @@
   });
 
 
-  /* ======================= Âm thanh hiệu ứng Giáng sinh (Web Audio, không cần file ngoài) ======================= */
-  const SFX = (() => {
-    const KEY = "pdf2office_noel_sound_v1";
-    const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-    function freq(name) {
-      const m = /^([A-G])(\d)$/.exec(name);
-      if (!m) return 440;
-      const semi = NOTE[m[1]] + (parseInt(m[2], 10) + 1) * 12;
-      return 440 * Math.pow(2, (semi - 69) / 12);
-    }
-    let enabled = true;
-    try { enabled = localStorage.getItem(KEY) !== "0"; } catch (e) {}
-    let ac = null, master = null, sfxBus = null, noiseBuf = null;
-    const listeners = [];
-
-    function canStartAudio() {
-      try {
-        return !(navigator.userActivation && navigator.userActivation.hasBeenActive === false);
-      } catch (e) { return true; }
-    }
-
-    function ensure() {
-      if (ac) return ac;
-      if (!canStartAudio()) return null;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      try {
-        ac = new AC();
-        master = ac.createGain();
-        master.gain.value = enabled ? 0.9 : 0;
-        master.connect(ac.destination);
-        sfxBus = ac.createGain();
-        sfxBus.gain.value = 0.5;
-        sfxBus.connect(master);
-        const len = Math.floor(ac.sampleRate * 0.7);
-        noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
-        const d = noiseBuf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      } catch (e) { ac = null; }
-      return ac;
-    }
-
-    function tone(dest, f, when, dur, vol, type, glideTo) {
-      const c = ensure();
-      if (!c) return;
-      const t0 = Math.max(c.currentTime, when || 0);
-      const o = c.createOscillator();
-      o.type = type || "sine";
-      o.frequency.setValueAtTime(f, t0);
-      if (glideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, glideTo), t0 + dur);
-      const g = c.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + Math.min(0.02, dur * 0.2));
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g);
-      g.connect(dest);
-      o.start(t0);
-      o.stop(t0 + dur + 0.03);
-    }
-
-    // Chuông ngân: vài họa âm + tắt dần
-    function bell(f, when, dur, vol, dest) {
-      const c = ensure();
-      if (!c) return;
-      const out = dest || sfxBus;
-      const t0 = Math.max(c.currentTime, when || 0);
-      const parts = [[1, 1], [2, 0.3], [2.76, 0.22], [5.4, 0.08]];
-      for (const [m, g] of parts) {
-        tone(out, f * m, t0, dur / (m > 2 ? 1.6 : 1), vol * g, "sine");
-      }
-    }
-
-    function noise(when, dur, vol, f0, q, dest) {
-      const c = ensure();
-      if (!c || !noiseBuf) return;
-      const t0 = Math.max(c.currentTime, when || 0);
-      const src = c.createBufferSource();
-      src.buffer = noiseBuf;
-      src.loop = true;
-      const bp = c.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.setValueAtTime(f0, t0);
-      bp.Q.value = q || 0.8;
-      const g = c.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      src.connect(bp);
-      bp.connect(g);
-      g.connect(dest || sfxBus);
-      src.start(t0, Math.random() * 0.4);
-      src.stop(t0 + dur + 0.03);
-    }
-
-    function now() { return ac ? ac.currentTime : 0; }
-
-    function applyEnabled() {
-      if (!ac || !master) return;
-      try {
-        master.gain.cancelScheduledValues(ac.currentTime);
-        master.gain.setTargetAtTime(enabled ? 0.9 : 0, ac.currentTime, 0.05);
-      } catch (e) { master.gain.value = enabled ? 0.9 : 0; }
-    }
-
-    return {
-      get enabled() { return enabled; },
-      onChange(fn) { listeners.push(fn); },
-      toggle() {
-        enabled = !enabled;
-        try { localStorage.setItem(KEY, enabled ? "1" : "0"); } catch (e) {}
-        if (enabled) {
-          const c = ensure();
-          if (c && c.state === "suspended") { const p = c.resume(); if (p && p.catch) p.catch(() => {}); }
-        }
-        applyEnabled();
-        if (enabled) { bell(freq("E6"), now(), 0.35, 0.28); bell(freq("C7"), now() + 0.09, 0.5, 0.24); }
-        for (const fn of listeners) { try { fn(enabled); } catch (e) {} }
-        return enabled;
-      },
-      // Gọi trong cử chỉ người dùng để trình duyệt cho phép phát âm thanh
-      unlock() {
-        if (!enabled) return;
-        const c = ensure();
-        if (!c) return;
-        if (c.state === "suspended") { const p = c.resume(); if (p && p.catch) p.catch(() => {}); }
-      },
-      open() {
-        if (!enabled) return;
-        const t0 = now();
-        [["C5", 0], ["E5", 0.08], ["G5", 0.16], ["C6", 0.25]].forEach(([n, d]) => bell(freq(n), t0 + d, 0.7, 0.3));
-        noise(t0, 0.35, 0.12, 1400, 0.7);
-      },
-      tear() {
-        if (!enabled) return;
-        const t0 = now();
-        noise(t0, 0.12, 0.16, 2400 + Math.random() * 800, 1.6);
-        bell(freq("E6") * (0.94 + Math.random() * 0.12), t0 + 0.01, 0.16, 0.08);
-      },
-      boom() {
-        if (!enabled) return;
-        const t0 = now();
-        tone(sfxBus, 130, t0, 0.55, 0.55, "sine", 42);
-        noise(t0, 0.5, 0.3, 900, 0.5);
-        [["C6", 0.02], ["E6", 0.09], ["G6", 0.16], ["C7", 0.24]].forEach(([n, d]) => bell(freq(n), t0 + d, 0.9, 0.2));
-      },
-      wish() {
-        if (!enabled) return;
-        const t0 = now();
-        [["E6", 0], ["G6", 0.09], ["C7", 0.18], ["E7", 0.28]].forEach(([n, d]) => bell(freq(n), t0 + d, 0.8, 0.22));
-      },
-      firework() {
-        if (!enabled) return;
-        const t0 = now();
-        noise(t0, 0.16, 0.12, 600 + Math.random() * 300, 0.6);
-        tone(sfxBus, 180, t0, 0.2, 0.12, "sine", 70);
-      },
-      chime() {
-        if (!enabled) return;
-        const t0 = now();
-        [["E6", 0], ["G6", 0.07], ["C7", 0.14], ["G6", 0.23], ["C7", 0.34]].forEach(([n, d]) => bell(freq(n), t0 + d, 0.75, 0.22));
-      },
-      star() {
-        if (!enabled) return;
-        const t0 = now();
-        [["G5", 0], ["C6", 0.07], ["E6", 0.14], ["G6", 0.21], ["C7", 0.3], ["E7", 0.4]].forEach(([n, d]) => bell(freq(n), t0 + d, 1.1, 0.24));
-      },
-      sparkle() {
-        if (!enabled) return;
-        const t0 = now();
-        [["C6", 0], ["E6", 0.06], ["G6", 0.12]].forEach(([n, d]) => bell(freq(n), t0 + d, 0.5, 0.16));
-      }
-    };
-  })();
-
   /* ======================= HUD + phím tắt ======================= */
 
   function toggleFullscreen() {
@@ -3713,7 +3531,6 @@
   }
 
   function randomFireworks() {
-    SFX.firework();
     for (let i = 0; i < 3; i++) {
       burst(W * (0.18 + Math.random() * 0.64), H * (0.12 + Math.random() * 0.32), null, reduceMotion ? 16 : 46);
     }
@@ -3721,29 +3538,9 @@
 
   const btnFull = document.getElementById("btnFull");
   const btnSpark = document.getElementById("btnSpark");
-  const btnSound = document.getElementById("btnSound");
-  const soundIcon = document.getElementById("soundIcon");
-
-  function syncSoundButton(on) {
-    if (soundIcon) soundIcon.textContent = on ? "\uD83D\uDD0A" : "\uD83D\uDD07";
-    if (btnSound) {
-      btnSound.setAttribute("aria-pressed", on ? "true" : "false");
-      btnSound.title = (on ? "Tắt âm thanh" : "Bật âm thanh") + " (M)";
-    }
-  }
-  function toggleSound() {
-    const on = SFX.toggle();
-    toast(on ? "🔊 Đã bật âm thanh Giáng sinh" : "🔇 Đã tắt âm thanh", 1700);
-    return on;
-  }
-  SFX.onChange(syncSoundButton);
-  syncSoundButton(SFX.enabled);
-  window.addEventListener("pointerdown", () => SFX.unlock(), { capture: true, passive: true });
-  window.addEventListener("keydown", () => SFX.unlock(), true);
 
   if (btnFull) btnFull.addEventListener("click", toggleFullscreen);
   if (btnSpark) btnSpark.addEventListener("click", randomFireworks);
-  if (btnSound) btnSound.addEventListener("click", toggleSound);
 
   window.addEventListener("keydown", (ev) => {
     const tag = ev.target && ev.target.tagName;
@@ -3751,7 +3548,6 @@
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const key = ev.key;
     if (key === "f" || key === "F") toggleFullscreen();
-    else if (key === "m" || key === "M") toggleSound();
     else if (key === " " || key === "Spacebar") { ev.preventDefault(); randomFireworks(); }
   });
 
@@ -3777,8 +3573,7 @@
       setTimeout(() => {
         if (intro.parentNode) intro.parentNode.removeChild(intro);
         cleanup();
-        SFX.sparkle();
-        toast("🎄 Chạm vào cây để rung chuông, viết điều ước thả lên trời nhé!", 4600);
+        toast("🎄 Chạm vào cây để thắp sáng đèn, viết điều ước thả lên trời nhé!", 4600);
       }, reduceMotion ? 280 : 1000);
     };
 
@@ -3902,7 +3697,6 @@
       leaf.style.setProperty("--dx", drift.toFixed(1) + "px");
       leaf.style.setProperty("--dz", ((Math.random() * 2 - 1) * 15).toFixed(1) + "deg");
       cal.appendChild(leaf);
-      SFX.tear();
       tearFx();
       setTimeout(() => {
         if (leaf.parentNode) leaf.parentNode.removeChild(leaf);
@@ -3931,8 +3725,7 @@
           starBurst(10, 58, 102, false);
           setTimeout(() => {
             intro.classList.add("boom");
-            SFX.boom();
-            starBurst(14, 76, 200, true);
+                    starBurst(14, 76, 200, true);
             spawnBits(calFx, 75, 93, 16, true);
             setTimeout(finish, BOOM_TO_DONE);
           }, HOLD);
@@ -3953,8 +3746,6 @@
     const open = () => {
       if (opened) return;
       opened = true;
-      SFX.unlock();
-      SFX.open();
       intro.classList.add("open");
       runCalendar();
     };
