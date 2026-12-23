@@ -363,6 +363,143 @@
     color: rgba(196, 218, 244, 0.52);
   }
 
+
+  /* Quả cầu ảnh kỷ niệm: vẽ bằng DOM (không qua canvas) để luôn sắc nét ở mọi DPR */
+  .photo-orn-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .photo-orn {
+    position: absolute;
+    width: 0;
+    height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    transform-origin: 0 0;
+    transform: rotate(var(--tilt, 2deg));
+    animation: photoSwing var(--dur, 3.2s) ease-in-out var(--delay, 0s) infinite alternate;
+    will-change: transform;
+  }
+  @keyframes photoSwing {
+    from { transform: rotate(var(--from, -1.5deg)); }
+    to { transform: rotate(var(--to, 5.5deg)); }
+  }
+  .photo-orn-string {
+    position: absolute;
+    left: -1px;
+    top: 0;
+    width: 2px;
+    height: var(--str, 24px);
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(255, 240, 200, 0.18), rgba(255, 226, 160, 0.9));
+    box-shadow: 0 0 6px rgba(255, 210, 130, 0.35);
+    pointer-events: none;
+  }
+  .photo-orn-bead {
+    position: absolute;
+    left: -5px;
+    top: calc(var(--str, 24px) - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fffbe8 0%, #ffd470 46%, #b9771f 100%);
+    box-shadow: 0 0 10px rgba(255, 205, 110, 0.7);
+    pointer-events: none;
+  }
+  .photo-orn-ball {
+    display: block;
+    position: absolute;
+    left: calc(var(--r, 30px) * -1);
+    top: var(--str, 24px);
+    width: calc(var(--r, 30px) * 2);
+    height: calc(var(--r, 30px) * 2);
+    padding: calc(var(--r, 30px) * 0.105);
+    border-radius: 50%;
+    background: conic-gradient(from 205deg, #fff9e3 0%, #f6cd6e 16%, #a96b1d 36%, #ffe9a8 54%, #fffdf2 70%, #e0a13c 86%, #fff9e3 100%);
+    box-shadow:
+      0 0 0 1px rgba(46, 24, 6, 0.55),
+      0 calc(var(--r, 30px) * 0.14) calc(var(--r, 30px) * 0.42) rgba(0, 0, 0, 0.55),
+      0 0 calc(var(--r, 30px) * 0.85) rgba(255, 194, 96, 0.46),
+      inset 0 0 0 1px rgba(255, 250, 225, 0.55);
+    transition: filter 0.18s ease;
+  }
+  .photo-orn-inner {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #0b1626;
+    box-shadow: inset 0 0 calc(var(--r, 30px) * 0.3) rgba(18, 8, 0, 0.6);
+    transition: transform 0.16s ease;
+  }
+  .photo-orn-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .photo-orn-shine {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: linear-gradient(132deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.10) 24%, rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, 0.05) 68%, rgba(0, 0, 0, 0.24) 100%);
+  }
+  .photo-orn-gloss {
+    position: absolute;
+    left: 13%;
+    top: 7%;
+    width: 46%;
+    height: 19%;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: rotate(-28deg);
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 70%);
+  }
+  .photo-orn-spark {
+    position: absolute;
+    right: calc(var(--r, 30px) * -0.16);
+    top: calc(var(--r, 30px) * -0.18);
+    font-size: calc(var(--r, 30px) * 0.5);
+    line-height: 1;
+    color: #fff8dc;
+    text-shadow: 0 0 calc(var(--r, 30px) * 0.3) #ffd070, 0 0 calc(var(--r, 30px) * 0.7) rgba(255, 186, 70, 0.8);
+    pointer-events: none;
+    animation: photoTwinkle 2.4s ease-in-out var(--tw, 0s) infinite alternate;
+  }
+  @keyframes photoTwinkle {
+    0% { opacity: 0.35; transform: scale(0.68) rotate(0deg); }
+    100% { opacity: 1; transform: scale(1.12) rotate(32deg); }
+  }
+  .photo-orn:hover .photo-orn-ball,
+  .photo-orn:focus-visible .photo-orn-ball { filter: brightness(1.1) saturate(1.05); }
+  .photo-orn:active .photo-orn-inner { transform: scale(0.95); }
+  .photo-orn:focus { outline: none; }
+  .photo-orn:focus-visible .photo-orn-ball {
+    outline: 2px solid #ffe6ae;
+    outline-offset: 3px;
+  }
+
   /* ---------------------- Màn mở đầu: hộp quà bung sáng ---------------------- */
   .intro {
     position: fixed;
@@ -918,11 +1055,15 @@
     .intro-rays, .gift-lid, .intro.done .gift { transition-duration: 0.25s; }
     .photo-modal.on { animation: none; }
     .photo-btn, .photo-close { transition: none; }
+    .photo-orn { animation: none; will-change: auto; transform: rotate(var(--tilt, 2deg)); }
+    .photo-orn-spark { animation: none; opacity: 0.92; transform: none; }
+    .photo-orn-ball, .photo-orn-inner { transition: none; }
   }
 </style>
 </head>
 <body>
 <canvas id="scene" aria-label="Cây thông Noel lung linh giữa làng tuyết, nhấn để bắn pháo hoa, chụp ảnh treo lên cây, viết điều ước thả lên trời"></canvas>
+<div class="photo-orn-layer" id="photoOrnLayer"></div>
 <div class="vignette"></div>
 
 <div class="overlay">
@@ -1122,6 +1263,7 @@
       baseR = Math.min(W * 0.39, treeH * 0.44);
     }
     buildTreeTexture();
+    positionPhotoOrnaments();
   }
 
   function buildScene() {
@@ -3240,24 +3382,24 @@
   const PHOTO_KEY = "pdf2office_noel_photos_v1";
   const MAX_PHOTOS = 8;
   const PHOTO_SLOTS = [
-    { t: 0.24, side: -0.62 },
-    { t: 0.31, side:  0.64 },
-    { t: 0.42, side: -0.72 },
-    { t: 0.50, side:  0.74 },
-    { t: 0.61, side: -0.78 },
-    { t: 0.70, side:  0.80 },
-    { t: 0.80, side: -0.84 },
-    { t: 0.88, side:  0.72 },
+    { t: 0.23, side: -0.58 },
+    { t: 0.32, side:  0.62 },
+    { t: 0.42, side: -0.68 },
+    { t: 0.52, side:  0.72 },
+    { t: 0.62, side: -0.78 },
+    { t: 0.72, side:  0.80 },
+    { t: 0.82, side: -0.84 },
+    { t: 0.91, side:  0.82 },
   ];
   const photos = [];
 
   function photoRadius() {
-    return Math.max(14, Math.min(40, baseR * 0.17));
+    return Math.max(20, Math.min(48, baseR * 0.25));
   }
 
   function photoGeometry(i) {
     const r = photoRadius();
-    const str = r * 0.85;
+    const str = r * 0.9;
     const slot = PHOTO_SLOTS[Math.min(i, PHOTO_SLOTS.length - 1)];
     const hw = baseR * (0.30 + 0.70 * slot.t) * 0.82;
     return {
@@ -3279,107 +3421,75 @@
   }
 
   // Vẽ sẵn một "quả cầu ảnh" viền vàng vào canvas nhỏ để mỗi khung hình chỉ cần drawImage
-  function renderPhotoBadge(img) {
-    const S = 256;
-    const cv = document.createElement("canvas");
-    cv.width = cv.height = S;
-    const c = cv.getContext("2d");
-    const c0 = S / 2;
-    const R = S * 0.43;
+  const photoOrnLayer = document.getElementById("photoOrnLayer");
 
-    const glow = c.createRadialGradient(c0, c0, R * 0.72, c0, c0, R * 1.14);
-    glow.addColorStop(0, "rgba(255,214,130,0.34)");
-    glow.addColorStop(1, "rgba(255,190,90,0)");
-    c.fillStyle = glow;
-    c.beginPath();
-    c.arc(c0, c0, R * 1.15, 0, TAU);
-    c.fill();
-
-    const rim = c.createLinearGradient(c0 - R, c0 - R, c0 + R, c0 + R);
-    rim.addColorStop(0, "#fff4cc");
-    rim.addColorStop(0.28, "#f3c463");
-    rim.addColorStop(0.52, "#b97a24");
-    rim.addColorStop(0.78, "#ffe6a3");
-    rim.addColorStop(1, "#d8963a");
-    c.beginPath();
-    c.arc(c0, c0, R, 0, TAU);
-    c.fillStyle = rim;
-    c.fill();
-    c.lineWidth = S * 0.009;
-    c.strokeStyle = "rgba(46,24,6,0.6)";
-    c.stroke();
-
-    const Ri = R * 0.86;
-    c.save();
-    c.beginPath();
-    c.arc(c0, c0, Ri, 0, TAU);
-    c.clip();
-    c.drawImage(img, c0 - Ri, c0 - Ri, Ri * 2, Ri * 2);
-    const gloss = c.createLinearGradient(c0 - Ri, c0 - Ri, c0 + Ri * 0.35, c0 + Ri * 0.55);
-    gloss.addColorStop(0, "rgba(255,255,255,0.32)");
-    gloss.addColorStop(0.46, "rgba(255,255,255,0.05)");
-    gloss.addColorStop(1, "rgba(0,0,0,0.18)");
-    c.fillStyle = gloss;
-    c.fillRect(c0 - Ri, c0 - Ri, Ri * 2, Ri * 2);
-    c.beginPath();
-    c.ellipse(c0 - Ri * 0.3, c0 - Ri * 0.56, Ri * 0.42, Ri * 0.15, -0.55, 0, TAU);
-    c.fillStyle = "rgba(255,255,255,0.26)";
-    c.fill();
-    c.restore();
-    c.beginPath();
-    c.arc(c0, c0, Ri, 0, TAU);
-    c.lineWidth = S * 0.015;
-    c.strokeStyle = "rgba(30,15,4,0.45)";
-    c.stroke();
-
-    c.beginPath();
-    c.arc(c0 - R * 0.62, c0 - R * 0.64, S * 0.018, 0, TAU);
-    c.fillStyle = "rgba(255,255,255,0.88)";
-    c.fill();
-    return cv;
+  function makePhotoNode(src) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "photo-orn";
+    el.innerHTML =
+      '<span class="photo-orn-string"></span>' +
+      '<span class="photo-orn-bead"></span>' +
+      '<span class="photo-orn-ball">' +
+        '<span class="photo-orn-inner">' +
+          '<img class="photo-orn-img" alt="" draggable="false">' +
+          '<span class="photo-orn-shine"></span>' +
+          '<span class="photo-orn-gloss"></span>' +
+        '</span>' +
+        '<span class="photo-orn-spark" aria-hidden="true">&#10022;</span>' +
+      '</span>';
+    const img = el.querySelector(".photo-orn-img");
+    if (img) img.src = src;
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const idx = photos.findIndex((p) => p.node === el);
+      if (idx < 0) return;
+      const g = photoGeometry(idx);
+      burst(g.x, g.y, 46, reduceMotion ? 14 : 34, 1.3);
+      toast("📷 Ảnh kỷ niệm lung linh trên cây thông!", 2200);
+    });
+    return el;
   }
 
-  function drawPhotoOrnaments(t) {
-    if (!photos.length) return;
+  function applyPhotoGeometry(p, i) {
+    const el = p && p.node;
+    if (!el) return;
+    const g = photoGeometry(i);
+    el.style.left = g.x.toFixed(2) + "px";
+    el.style.top = (g.y - g.r - g.str).toFixed(2) + "px";
+    el.style.setProperty("--r", g.r.toFixed(2) + "px");
+    el.style.setProperty("--str", g.str.toFixed(2) + "px");
+    const tilt = g.side * 2;
+    el.style.setProperty("--tilt", tilt.toFixed(2) + "deg");
+    el.style.setProperty("--from", (tilt - 3.8).toFixed(2) + "deg");
+    el.style.setProperty("--to", (tilt + 3.8).toFixed(2) + "deg");
+  }
+
+  function positionPhotoOrnaments() {
+    for (let i = 0; i < photos.length; i++) applyPhotoGeometry(photos[i], i);
+  }
+
+  function refreshPhotoLabels() {
     for (let i = 0; i < photos.length; i++) {
-      const ph = photos[i];
-      if (!ph.badge) continue;
-      const g = photoGeometry(i);
-      const swing = reduceMotion ? 0 : Math.sin(t * 1.25 + i * 1.7) * 0.075;
-      const ang = g.side * 0.035 + swing;
-      const sideLen = (2 * g.r) / 0.86;
-      ctx.save();
-      ctx.translate(g.x, g.y - g.r - g.str);
-      ctx.rotate(ang);
-      ctx.strokeStyle = "rgba(255,224,160,0.62)";
-      ctx.lineWidth = Math.max(1, g.r * 0.045);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, g.str);
-      ctx.stroke();
-      ctx.fillStyle = "#ffd77a";
-      ctx.beginPath();
-      ctx.arc(0, g.str, Math.max(1.5, g.r * 0.085), 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,228,170,0.85)";
-      ctx.lineWidth = Math.max(0.8, g.r * 0.028);
-      ctx.beginPath();
-      ctx.arc(0, g.str * 0.4, Math.max(1.2, g.r * 0.075), 0, TAU);
-      ctx.stroke();
-      ctx.drawImage(ph.badge, -sideLen / 2, g.str + g.r - sideLen / 2, sideLen, sideLen);
-      ctx.restore();
+      const el = photos[i].node;
+      if (el) el.setAttribute("aria-label", "Ảnh kỷ niệm " + (i + 1) + " trên cây thông — chạm để xem lấp lánh");
     }
   }
 
-  function photoAt(x, y) {
-    for (let i = photos.length - 1; i >= 0; i--) {
-      if (!photos[i].badge) continue;
-      const g = photoGeometry(i);
-      const dx = x - g.x;
-      const dy = y - g.y;
-      if (dx * dx + dy * dy <= (g.r * 1.08) * (g.r * 1.08)) return i;
-    }
-    return -1;
+  function attachPhotoNode(p, i) {
+    p.node = makePhotoNode(p.src);
+    const dur = (2.9 + (i % 4) * 0.34).toFixed(2) + "s";
+    const delay = (-(0.35 + i * 0.71)).toFixed(2) + "s";
+    p.node.style.setProperty("--dur", dur);
+    p.node.style.setProperty("--delay", delay);
+    p.node.style.setProperty("--tw", (-(i * 0.57)).toFixed(2) + "s");
+    if (photoOrnLayer) photoOrnLayer.appendChild(p.node);
+    applyPhotoGeometry(p, i);
+  }
+
+  function removePhotoNode(p) {
+    if (p && p.node && p.node.parentNode) p.node.parentNode.removeChild(p.node);
+    if (p) p.node = null;
   }
 
   async function restorePhotos() {
@@ -3390,8 +3500,12 @@
       if (typeof src !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(src)) continue;
       const img = await loadPhotoImage(src);
       if (!img) continue;
-      photos.push({ src, badge: renderPhotoBadge(img) });
+      const p = { src, node: null };
+      photos.push(p);
+      attachPhotoNode(p, photos.length - 1);
     }
+    refreshPhotoLabels();
+    positionPhotoOrnaments();
     syncPhotoUI();
   }
 
@@ -3556,15 +3670,16 @@
     img.onload = () => {
       try {
         if (!img.naturalWidth || !img.naturalHeight) throw new Error("empty");
-        const S = 224;
+        const S = 480;
         const cv = document.createElement("canvas");
         cv.width = cv.height = S;
         const c = cv.getContext("2d");
+        if ("imageSmoothingQuality" in c) c.imageSmoothingQuality = "high";
         const side = Math.min(img.naturalWidth, img.naturalHeight);
         const sx = (img.naturalWidth - side) / 2;
         const sy = (img.naturalHeight - side) / 2;
         c.drawImage(img, sx, sy, side, side, 0, 0, S, S);
-        pendingPhoto = cv.toDataURL("image/jpeg", 0.84);
+        pendingPhoto = cv.toDataURL("image/jpeg", 0.9);
         if (photoPreviewImg) photoPreviewImg.src = pendingPhoto;
         if (photoPreview) photoPreview.classList.add("on");
         if (photoHang) photoHang.hidden = false;
@@ -3596,8 +3711,15 @@
       resetPhotoPick();
       return;
     }
-    if (photos.length >= MAX_PHOTOS) photos.shift();
-    photos.push({ src, badge: renderPhotoBadge(img) });
+    if (photos.length >= MAX_PHOTOS) {
+      const oldest = photos.shift();
+      removePhotoNode(oldest);
+    }
+    const p = { src, node: null };
+    photos.push(p);
+    attachPhotoNode(p, photos.length - 1);
+    refreshPhotoLabels();
+    positionPhotoOrnaments();
     const saved = savePhotos();
     resetPhotoPick();
     syncPhotoUI();
@@ -3648,6 +3770,7 @@
       clearTimeout(photoClearTimer);
       photoClear.dataset.arm = "";
       photoClear.textContent = "Gỡ hết ảnh khỏi cây";
+      for (const p of photos) removePhotoNode(p);
       photos.length = 0;
       savePhotos();
       syncPhotoUI();
@@ -3962,7 +4085,6 @@
     drawTree(t);
     drawLights(t);
     drawBaubles(t);
-    drawPhotoOrnaments(t);
     drawStar(t);
     drawOrbiters(t);
     ctx.restore();
@@ -4007,14 +4129,6 @@
       return;
     }
 
-    const photoIdx = photoAt(x, y);
-    if (photoIdx >= 0) {
-      const g = photoGeometry(photoIdx);
-      burst(g.x, g.y, 42, reduceMotion ? 14 : 30, 1.25);
-      toast("📷 Ảnh kỷ niệm lung linh trên cây thông!", 2200);
-      return;
-    }
-
     if (starHit(x, y)) {
       treeBoost = 1;
       const sy = topY - treeH * 0.015;
@@ -4042,7 +4156,7 @@
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    canvas.style.cursor = (wishAt(x, y) || photoAt(x, y) >= 0) ? "pointer" : "crosshair";
+    canvas.style.cursor = wishAt(x, y) ? "pointer" : "crosshair";
 
     if (reduceMotion) return;
     const now = performance.now();
