@@ -1084,7 +1084,7 @@
   <button class="hud-btn" id="btnFull" type="button" title="Toàn màn hình (F)">
     <span class="hud-icon">&#9974;</span>
   </button>
-  <button class="hud-btn" id="btnSpark" type="button" title="Bắn pháo hoa (Space)">
+  <button class="hud-btn" id="btnSpark" type="button" title="Bắn pháo hoa đủ loại (Space)">
     <span class="hud-icon">&#10024;</span>
   </button>
   <button class="hud-btn" id="btnPhoto" type="button" title="Chụp ảnh treo lên cây (P)" aria-label="Chụp hoặc chọn ảnh treo lên cây">
@@ -3364,16 +3364,12 @@
 
     // vệt sao kéo theo
     if (Math.random() < 0.85) {
-      sparks.push({
-        x: x - 26 * k,
-        y: y + (Math.random() * 12 - 6) * k,
-        vx: -0.55 - Math.random() * 0.55,
-        vy: (Math.random() - 0.5) * 0.35,
-        life: 1,
-        decay: 0.018 + Math.random() * 0.014,
-        hue: 42 + Math.random() * 18,
-        size: 0.7 + Math.random() * 1.1,
-      });
+      addSpark(
+        x - 26 * k, y + (Math.random() * 12 - 6) * k,
+        -0.55 - Math.random() * 0.55, (Math.random() - 0.5) * 0.35,
+        42 + Math.random() * 18, 0.7 + Math.random() * 1.1, 0.018 + Math.random() * 0.014,
+        { g: 0, trail: 2.2 }
+      );
     }
   }
 
@@ -3847,16 +3843,13 @@
       // vệt sáng xoắn theo sau
       for (let k = 0; k < 3; k++) {
         const a = t * 5 + f.spin + k * 2.1;
-        sparks.push({
-          x: x + Math.cos(a) * 7 * scale,
-          y: y + Math.sin(a) * 7 * scale + 4,
-          vx: Math.cos(a) * 0.5,
-          vy: 0.3 + Math.sin(a) * 0.2,
-          life: 1,
-          decay: 0.014 + Math.random() * 0.012,
-          hue: PALETTE[f.target.color].h + (Math.random() * 26 - 13),
-          size: 0.8 + Math.random() * 1.2,
-        });
+        addSpark(
+          x + Math.cos(a) * 7 * scale, y + Math.sin(a) * 7 * scale + 4,
+          Math.cos(a) * 0.5, 0.3 + Math.sin(a) * 0.2,
+          PALETTE[f.target.color].h + (Math.random() * 26 - 13),
+          0.8 + Math.random() * 1.2, 0.014 + Math.random() * 0.012,
+          { g: 0, trail: 2.2 }
+        );
       }
 
       ctx.save();
@@ -3894,7 +3887,7 @@
       }
     }
 
-    if (sparks.length > 1200) sparks.splice(0, sparks.length - 1200);
+    if (sparks.length > MAX_SPARKS) sparks.splice(0, sparks.length - MAX_SPARKS);
   }
 
   wishForm.addEventListener("submit", (event) => {
@@ -3973,6 +3966,112 @@
     ctx.restore();
   }
 
+  /* ======================= Pháo hoa đủ dạng ======================= */
+
+  const MAX_SPARKS = reduceMotion ? 520 : (IS_MOBILE ? 1500 : 2800);
+  const SHAPE_V = 0.022; // hệ số vận tốc để hình tim / sao / vòng tròn đạt đúng bán kính
+  const rockets = [];
+  const pendingShells = [];
+  const blooms = [];
+  const FW_IDS = ["peony", "chrys", "willow", "palm", "ring", "heart", "star", "crackle", "fish", "spiral", "pistil", "crossette", "rainbow"];
+  const FW_WEIGHTS = [15, 12, 9, 8, 9, 7, 7, 8, 6, 9, 7, 7, 8];
+  const FW_HUES = [45, 45, 0, 0, 192, 268, 140, 330, 25, 185, 300, 52, 35];
+  let lastFwType = "";
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clampNum(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function pickFwHue() { return FW_HUES[(Math.random() * FW_HUES.length) | 0]; }
+
+  function pickTypeHue(type) {
+    switch (type) {
+      case "heart": return [342, 348, 354, 358, 2, 330][(Math.random() * 6) | 0];
+      case "willow":
+      case "palm": return [36, 42, 45, 48, 50][(Math.random() * 5) | 0];
+      case "star": return Math.random() < 0.72 ? 45 : pickFwHue();
+      case "fish": return [186, 192, 200, 45, 172][(Math.random() * 5) | 0];
+      case "ring": return [188, 192, 268, 275, 45, 140, 330][(Math.random() * 7) | 0];
+      case "crackle": return [45, 50, 190, 268, 0, 330][(Math.random() * 6) | 0];
+      default: return pickFwHue();
+    }
+  }
+
+  function pickFireworkType() {
+    let total = 0;
+    for (let i = 0; i < FW_WEIGHTS.length; i++) total += FW_WEIGHTS[i];
+    for (let tries = 0; tries < 6; tries++) {
+      let r = Math.random() * total, idx = 0;
+      for (idx = 0; idx < FW_IDS.length; idx++) {
+        r -= FW_WEIGHTS[idx];
+        if (r <= 0) break;
+      }
+      const type = FW_IDS[Math.min(idx, FW_IDS.length - 1)];
+      if (type !== lastFwType) { lastFwType = type; return type; }
+    }
+    lastFwType = FW_IDS[(Math.random() * FW_IDS.length) | 0];
+    return lastFwType;
+  }
+
+  // Tạo một tia lửa. opt: hue2, g (trọng lực), drag, trail, flick, flickHz,
+  // swirl (độ xoáy), wave/waveHz/wdirx/wdiry (bơi lượn), split (tách thành chùm nhỏ)
+  function addSpark(x, y, vx, vy, hue, size, decay, opt) {
+    const s = {
+      x, y, vx, vy,
+      life: 1, decay, hue, size,
+      hue2: hue, g: 1, drag: 0.985, trail: 2.4,
+      age: 0, phase: Math.random() * TAU,
+      flick: 0, flickHz: 0.8,
+      swirl: 0, ox: x, oy: y,
+      wave: 0, waveHz: 0.22, wdirx: 0, wdiry: 0, wphase: Math.random() * TAU,
+      split: null,
+    };
+    if (opt) {
+      if (opt.hue2 != null) s.hue2 = opt.hue2;
+      if (opt.g != null) s.g = opt.g;
+      if (opt.drag != null) s.drag = opt.drag;
+      if (opt.trail != null) s.trail = opt.trail;
+      if (opt.flick != null) s.flick = opt.flick;
+      if (opt.flickHz != null) s.flickHz = opt.flickHz;
+      if (opt.swirl != null) { s.swirl = opt.swirl; s.ox = opt.ox != null ? opt.ox : x; s.oy = opt.oy != null ? opt.oy : y; }
+      if (opt.wave != null) {
+        s.wave = opt.wave;
+        s.waveHz = opt.waveHz != null ? opt.waveHz : 0.22;
+        s.wdirx = opt.wdirx || 0;
+        s.wdiry = opt.wdiry || 0;
+      }
+      if (opt.split != null) s.split = opt.split;
+    }
+    sparks.push(s);
+    return s;
+  }
+
+  // Tia lửa chính tách thành chùm nhỏ (crossette hình chữ thập / bụi chớp giật / tán cọ)
+  function splitSpark(s) {
+    const sp = s.split;
+    if (!sp) return;
+    const n = sp.n || 4;
+    const base = Math.atan2(s.vy, s.vx);
+    for (let k = 0; k < n; k++) {
+      let a, v;
+      if (sp.cross) {
+        a = base + (sp.rot || 0) + (k / n) * TAU;
+        v = sp.speed * rand(0.72, 1.12);
+      } else {
+        a = Math.random() * TAU;
+        v = sp.speed * rand(0.2, 1) * (0.5 + Math.random() * 0.8);
+      }
+      addSpark(s.x, s.y, Math.cos(a) * v + s.vx * 0.22, Math.sin(a) * v + s.vy * 0.22, s.hue + rand(-8, 8), (sp.size || 1.2) * rand(0.8, 1.2), sp.decay || 0.025, {
+        hue2: s.hue2,
+        g: sp.g != null ? sp.g : 1.1,
+        drag: 0.984,
+        trail: sp.trail != null ? sp.trail : 3,
+        flick: sp.flick || 0,
+        flickHz: sp.flickHz || 0.85,
+      });
+    }
+    s.life = Math.min(s.life, 0.06);
+  }
+
+  // Chùm lửa tròn cơ bản (dùng cho ảnh, điều ước, chạm cây...)
   function burst(x, y, hue, count, speedBoost) {
     const n = count || (reduceMotion ? 26 : 62);
     const boost = speedBoost || 1;
@@ -3980,40 +4079,584 @@
     for (let i = 0; i < n; i++) {
       const angle = Math.random() * TAU;
       const speed = (1.1 + Math.random() * 5.2) * boost;
-      sparks.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 1,
-        decay: 0.008 + Math.random() * 0.012,
-        hue: baseHue + (Math.random() * 40 - 20),
-        size: 1 + Math.random() * 1.8,
-      });
+      addSpark(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, baseHue + rand(-20, 20), 1 + Math.random() * 1.8, 0.008 + Math.random() * 0.012, { trail: 2.2 });
     }
     flash = Math.min(1, flash + 0.28);
   }
 
+  // Bắn một quả pháo hoa thuộc loại bất kỳ tại (x, y)
+  function explode(type, x, y, hue, opts) {
+    opts = opts || {};
+    const q = reduceMotion ? 0.42 : (IS_MOBILE ? 0.66 : 1);
+    const cnt = (n) => Math.max(5, Math.round(n * q));
+    const boost = opts.boost || 1;
+    const k = Math.max(0.55, Math.min(1, Math.min(W, H) / 760)) * boost;
+    const baseHue = hue != null ? hue : pickTypeHue(type);
+    const addFlash = (v) => { flash = Math.min(1, flash + v * (reduceMotion ? 0.55 : 1)); };
+
+    switch (type) {
+      case "heart": {
+        // Trái tim: đường cong tham số, phủ kín viền + nhụy bên trong
+        const R = Math.min(W * (IS_MOBILE ? 0.32 : 0.23), H * 0.29) * boost;
+        const rot = rand(-0.16, 0.16);
+        const cr = Math.cos(rot), sr = Math.sin(rot);
+        const n = cnt(120);
+        const hueB = baseHue + (baseHue > 300 ? 12 : -14);
+        for (let i = 0; i < n; i++) {
+          const t = ((i + Math.random() * 0.75) / n) * TAU;
+          const st = Math.sin(t), ct = Math.cos(t);
+          const hx = 16 * st * st * st;
+          const hy = 13 * ct - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          const nx = hx / 16;
+          const ny = -hy / 17;
+          const ux = nx * cr - ny * sr;
+          const uy = nx * sr + ny * cr;
+          const sp = R * SHAPE_V * rand(0.95, 1.05);
+          addSpark(x, y, ux * sp, uy * sp, i % 4 === 0 ? hueB : baseHue + rand(-6, 6), rand(1.7, 3.0), rand(0.0072, 0.0084), {
+            hue2: i % 3 === 0 ? baseHue + 25 : baseHue + 10,
+            g: 0.2, drag: 0.98, trail: 4.2,
+            flick: i % 7 === 0 ? 0.55 : 0, flickHz: 0.7,
+          });
+        }
+        const inner = cnt(24);
+        for (let i = 0; i < inner; i++) {
+          const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * 0.55;
+          const sp = R * SHAPE_V * rr * rand(0.85, 1.05);
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, baseHue + rand(-10, 18), rand(1.3, 2.3), rand(0.008, 0.011), {
+            hue2: baseHue + 30, g: 0.25, drag: 0.98, trail: 2.6, flick: 0.4, flickHz: 0.9,
+          });
+        }
+        addFlash(0.26);
+        break;
+      }
+      case "star": {
+        // Ngôi sao 5 cánh: bán kính theo |cos(2.5θ)|
+        const R = Math.min(W * (IS_MOBILE ? 0.32 : 0.22), H * 0.28) * boost;
+        const rot = -Math.PI / 2 + rand(-0.22, 0.22);
+        const n = cnt(112);
+        const hueB = baseHue > 20 && baseHue < 70 ? 52 : baseHue + 25;
+        for (let i = 0; i < n; i++) {
+          const a = ((i + Math.random() * 0.7) / n) * TAU;
+          const rr = 0.42 + 0.58 * Math.pow(Math.abs(Math.cos(2.5 * (a - rot))), 0.85);
+          const sp = R * rr * SHAPE_V * rand(0.95, 1.05);
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, i % 5 === 0 ? hueB : baseHue + rand(-5, 5), rand(1.7, 2.9), rand(0.0072, 0.0082), {
+            hue2: hueB, g: 0.2, drag: 0.98, trail: 4.0, flick: i % 8 === 0 ? 0.5 : 0, flickHz: 0.75,
+          });
+        }
+        const m = cnt(20);
+        for (let i = 0; i < m; i++) {
+          const a = Math.random() * TAU, sp = R * SHAPE_V * rand(0.15, 0.5);
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, hueB, rand(1.3, 2.2), rand(0.008, 0.011), {
+            hue2: baseHue, g: 0.2, drag: 0.98, trail: 2.6, flick: 0.5, flickHz: 0.8,
+          });
+        }
+        addFlash(0.26);
+        break;
+      }
+      case "ring": {
+        // Vòng tròn 3D (ellipse nghiêng) + vòng trong đồng tâm
+        const R = Math.min(W * (IS_MOBILE ? 0.33 : 0.23), H * 0.30) * boost;
+        const ringCount = Math.random() < 0.7 ? 2 : 1;
+        const hueB = (baseHue + 120 + rand(-25, 25)) % 360;
+        const drag = 0.985;
+        for (let r = 0; r < ringCount; r++) {
+          const outer = r === 0;
+          const rr = outer ? R : R * rand(0.54, 0.66);
+          const n = cnt(outer ? 76 : 48);
+          const tiltY = rand(0.28, 0.6);
+          const rot = rand(-0.55, 0.55);
+          const cr = Math.cos(rot), sr = Math.sin(rot);
+          const h = outer ? baseHue : hueB;
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * TAU + rand(-0.02, 0.02);
+            const dx = Math.cos(a), dy = Math.sin(a) * tiltY;
+            const ux = dx * cr - dy * sr, uy = dx * sr + dy * cr;
+            const sp = rr * (1 - drag) * 1.22 * rand(0.97, 1.03);
+            addSpark(x, y, ux * sp, uy * sp, h + rand(-8, 8), rand(1.6, 2.7), rand(0.008, 0.0105), {
+              hue2: h + 22, g: 0.32, drag, trail: 4.2, flick: i % 7 === 0 ? 0.45 : 0, flickHz: 0.8,
+            });
+          }
+        }
+        const core = cnt(20);
+        for (let i = 0; i < core; i++) {
+          const a = Math.random() * TAU, sp = R * (1 - drag) * rand(0.3, 1.0) * 1.3;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, baseHue + rand(-15, 15), rand(1, 2), rand(0.009, 0.013), {
+            hue2: baseHue, g: 0.4, drag, trail: 2.6, flick: 0.5, flickHz: 0.85,
+          });
+        }
+        addFlash(0.25);
+        break;
+      }
+      case "willow": {
+        // Liễu rủ: vàng ấm, trọng lực mạnh, đuôi dài rủ xuống
+        const n = cnt(86);
+        const hueB = baseHue + rand(10, 22);
+        for (let i = 0; i < n; i++) {
+          const up = Math.random() < 0.78;
+          const a = up ? -Math.PI * rand(0.04, 0.94) : rand(0, TAU);
+          const sp = rand(0.85, 4.2) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, baseHue + rand(-6, 6), rand(1.5, 2.8), rand(0.0046, 0.0066), {
+            hue2: hueB, g: 2.0, drag: 0.992, trail: 7.5, flick: 0.3, flickHz: 0.55,
+          });
+        }
+        addFlash(0.2);
+        break;
+      }
+      case "palm": {
+        // Cây cọ: các tán lớn vươn lên rồi vỡ vụn thành bụi lấp lánh ở đầu cành
+        const fronds = Math.max(5, Math.round((IS_MOBILE ? 10 : 15) * (reduceMotion ? 0.6 : 1) * (boost < 0.9 ? 0.75 : 1)));
+        const hueTip = baseHue > 20 && baseHue < 70 ? 55 : baseHue + 40;
+        const tipFlick = Math.random() < 0.65 ? 0.85 : 0;
+        const segs = IS_MOBILE ? 5 : 7;
+        for (let f = 0; f < fronds; f++) {
+          const a = -Math.PI * (0.07 + 0.86 * ((f + rand(0.15, 0.85)) / fronds)) + (f % 4 === 0 ? rand(-0.35, 0.35) : 0);
+          const baseSp = rand(2.9, 4.4) * k;
+          for (let j = 0; j < segs; j++) {
+            const sp = baseSp * (0.9 + j * 0.045) * rand(0.97, 1.03);
+            const aa = a + rand(-0.045, 0.045);
+            addSpark(x, y, Math.cos(aa) * sp, Math.sin(aa) * sp, baseHue + rand(-5, 5), rand(1.8, 3.0), rand(0.0058, 0.0074), {
+              hue2: hueTip, g: 1.55, drag: 0.989, trail: 5.5,
+              flick: tipFlick ? 0.35 : 0,
+              split: j === segs - 1 ? { at: 0.52, n: cnt(8), speed: 1.3 * k, decay: 0.03, size: 1.15, cross: false, g: 1.2, trail: 2.8, flick: tipFlick } : null,
+            });
+          }
+        }
+        addFlash(0.24);
+        break;
+      }
+      case "chrys": {
+        // Cúc đại đóa: dày, đuôi dài, đổi màu về phía ngọn
+        const n = cnt(104);
+        const hueB = Math.random() < 0.55 ? baseHue + rand(22, 48) : 52 + rand(-6, 6);
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * TAU;
+          const sp = rand(0.7, 4.9) * k;
+          const edge = Math.random() < 0.22;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, edge ? hueB : baseHue + rand(-9, 9), rand(1.5, 2.8), rand(0.0068, 0.0098), {
+            hue2: edge ? 58 : hueB, g: 0.85, drag: 0.984, trail: 4.8,
+            flick: Math.random() < 0.14 ? 0.6 : 0, flickHz: 0.75,
+          });
+        }
+        const m = cnt(20);
+        for (let i = 0; i < m; i++) {
+          const a = Math.random() * TAU, sp = rand(0.3, 1.5) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 52, rand(1.4, 2.2), rand(0.008, 0.012), {
+            hue2: 50, g: 0.9, drag: 0.984, trail: 2.8, flick: 0.6, flickHz: 0.9,
+          });
+        }
+        addFlash(0.26);
+        break;
+      }
+      case "crackle": {
+        // Chớp giật: nổ rồi tách thành bụi sáng nhấp nháy
+        const n = cnt(58);
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * TAU;
+          const sp = rand(1.3, 4.2) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, baseHue + rand(-12, 12), rand(1.4, 2.5), rand(0.0085, 0.0115), {
+            hue2: baseHue + rand(15, 40), g: 0.85, drag: 0.983, trail: 3.0,
+            split: { at: 0.46, n: cnt(4), speed: 1.0 * k, decay: 0.038, size: 1.05, cross: false, g: 1.0, trail: 1.6, flick: 1, flickHz: 0.95 },
+          });
+        }
+        const m = cnt(34);
+        for (let i = 0; i < m; i++) {
+          const a = Math.random() * TAU, sp = rand(0.4, 3.6) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, baseHue + rand(-20, 35), rand(1.1, 1.9), rand(0.022, 0.05), {
+            hue2: 52, g: 0.6, drag: 0.984, trail: 1.2, flick: 1, flickHz: rand(0.6, 1.2),
+          });
+        }
+        addFlash(0.22);
+        break;
+      }
+      case "fish": {
+        // Cá bơi: tia lửa lượn sóng hình sin, đuôi dài
+        const n = cnt(36);
+        const hues = [baseHue, baseHue + 22, 50, baseHue - 18];
+        for (let i = 0; i < n; i++) {
+          const up = Math.random() < 0.7;
+          const a = up ? -Math.PI * rand(0.05, 0.95) : rand(0, TAU);
+          const sp = rand(1.6, 3.9) * k;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const h = hues[(Math.random() * hues.length) | 0] + rand(-6, 6);
+          addSpark(x, y, ca * sp, sa * sp, h, rand(1.7, 2.6), rand(0.0052, 0.007), {
+            hue2: h + 18, g: 0.25, drag: 0.99, trail: 5.4,
+            wave: rand(0.8, 1.2), waveHz: rand(0.2, 0.32), wdirx: -sa, wdiry: ca,
+            flick: 0.15, flickHz: 0.65,
+          });
+        }
+        addFlash(0.22);
+        break;
+      }
+      case "spiral": {
+        // Xoắn ốc / thiên hà: các nhánh cong xoáy tròn
+        const R = Math.min(W * (IS_MOBILE ? 0.34 : 0.25), H * 0.30) * boost;
+        const arms = Math.random() < 0.5 ? 2 : 3;
+        const drag = 0.984;
+        const rainbow = Math.random() < 0.55;
+        const hueB = (baseHue + 140) % 360;
+        const per = cnt(28);
+        for (let a = 0; a < arms; a++) {
+          const a0 = (a / arms) * TAU + rand(-0.08, 0.08);
+          for (let j = 0; j < per; j++) {
+            const t = (j + rand(0.15, 0.85)) / per;
+            const ang = a0 + t * rand(2.0, 2.6);
+            const rr = R * (0.28 + 0.72 * t);
+            const sp = rr * (1 - drag) * 1.18 * rand(0.96, 1.04);
+            const h = rainbow ? baseHue + t * 230 + a * 60 : (a % 2 ? hueB : baseHue) + rand(-6, 6);
+            addSpark(x, y, Math.cos(ang) * sp, Math.sin(ang) * sp, h, rand(1.4, 2.5), rand(0.0072, 0.0092), {
+              hue2: h + 28, g: 0.16, drag, trail: 4.2,
+              swirl: rand(0.0005, 0.0008), ox: x, oy: y,
+              flick: j % 6 === 0 ? 0.5 : 0, flickHz: 0.8,
+            });
+          }
+        }
+        const core = cnt(14);
+        for (let i = 0; i < core; i++) {
+          const ang = Math.random() * TAU, sp = R * (1 - drag) * rand(0.2, 0.9);
+          addSpark(x, y, Math.cos(ang) * sp, Math.sin(ang) * sp, 52, rand(1.3, 2.1), rand(0.009, 0.013), {
+            hue2: 50, g: 0.3, drag, trail: 3.0, flick: 0.6, flickHz: 0.85,
+          });
+        }
+        addFlash(0.24);
+        break;
+      }
+      case "pistil": {
+        // Nhụy hoa: lớp ngoài một màu, nhụy trong màu tương phản dày đặc
+        const n = cnt(70);
+        const hueB = (baseHue + rand(130, 210)) % 360;
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * TAU, sp = rand(1.9, 4.6) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, baseHue + rand(-8, 8), rand(1.5, 2.6), rand(0.009, 0.012), {
+            hue2: baseHue + 24, g: 0.85, drag: 0.983, trail: 3.6,
+            flick: i % 8 === 0 ? 0.55 : 0, flickHz: 0.8,
+          });
+        }
+        const m = cnt(48);
+        for (let i = 0; i < m; i++) {
+          const a = Math.random() * TAU, sp = rand(0.5, 2.0) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, hueB + rand(-8, 8), rand(1.5, 2.6), rand(0.008, 0.011), {
+            hue2: hueB + 20, g: 0.7, drag: 0.983, trail: 3.2,
+            flick: i % 4 === 0 ? 0.75 : 0.2, flickHz: 0.85,
+          });
+        }
+        addFlash(0.27);
+        break;
+      }
+      case "crossette": {
+        // Tia chéo: các đuôi sao băng nổ tách thành 4 tia nhỏ hình chữ thập
+        const n = cnt(13);
+        const hueB = baseHue + rand(14, 30);
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * TAU + rand(-0.12, 0.12);
+          const sp = rand(2.7, 4.3) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, i % 2 ? hueB : baseHue + rand(-5, 5), rand(2.6, 3.5), rand(0.0082, 0.0098), {
+            hue2: hueB, g: 0.55, drag: 0.986, trail: 5.2, flick: 0.22,
+            split: { at: 0.52, n: 4, speed: 1.7 * k, decay: 0.021, size: 1.55, cross: true, rot: rand(0, Math.PI / 2), g: 1.0, trail: 3.4, flick: 0.35, flickHz: 0.9 },
+          });
+        }
+        addFlash(0.27);
+        break;
+      }
+      case "rainbow": {
+        // Cầu vồng: bánh xe màu 360° tỏa tròn
+        const n = cnt(106);
+        const off = Math.random() * 360;
+        for (let i = 0; i < n; i++) {
+          const a = ((i + rand(0, 0.7)) / n) * TAU;
+          const sp = rand(2.2, 4.6) * k;
+          const h = off + (i / n) * 360;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, h, rand(1.5, 2.7), rand(0.009, 0.012), {
+            hue2: h + 26, g: 0.7, drag: 0.982, trail: 3.8,
+            flick: i % 9 === 0 ? 0.6 : 0, flickHz: 0.85,
+          });
+        }
+        const m = cnt(20);
+        for (let i = 0; i < m; i++) {
+          const a = Math.random() * TAU, sp = rand(0.4, 1.5) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 52, rand(1.4, 2.2), rand(0.009, 0.012), {
+            hue2: 50, g: 0.8, drag: 0.983, trail: 2.6, flick: 0.6, flickHz: 0.85,
+          });
+        }
+        addFlash(0.26);
+        break;
+      }
+      case "peony":
+      default: {
+        // Mẫu đơn: chùm tròn cổ điển, đôi khi hai màu
+        const n = cnt(94);
+        const twoTone = Math.random() < 0.4;
+        const hueB = twoTone ? (baseHue + rand(100, 180)) % 360 : baseHue + rand(-10, 18);
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * TAU;
+          const sp = rand(1.0, 5.0) * k;
+          const h = twoTone && i % 2 ? hueB : baseHue + rand(-7, 7);
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, h, rand(1.5, 2.8), rand(0.0085, 0.013), {
+            hue2: h + rand(8, 26), g: 0.95, drag: 0.983, trail: 3.2,
+            flick: i % 9 === 0 ? 0.65 : 0, flickHz: 0.85,
+          });
+        }
+        const core = cnt(14);
+        for (let i = 0; i < core; i++) {
+          const a = Math.random() * TAU, sp = rand(0.3, 1.6) * k;
+          addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 52, rand(1.3, 2.2), rand(0.008, 0.012), {
+            hue2: 50, g: 0.9, drag: 0.983, trail: 2.8, flick: 0.65, flickHz: 0.9,
+          });
+        }
+        addFlash(0.25);
+        break;
+      }
+    }
+    popFlash(x, y, baseHue, Math.max(64, Math.min(W, H) * 0.19) * boost);
+  }
+
+  // Quầng sáng loé lên ngay lúc pháo nổ rồi tan nhanh
+  function popFlash(x, y, hue, radius) {
+    if (blooms.length > 12) blooms.shift();
+    blooms.push({ x, y, hue: hue % 360, age: 0, dur: reduceMotion ? 0.22 : 0.4, r: radius });
+  }
+
+  function drawBlooms(dt) {
+    if (!blooms.length) return;
+    const sec = dt / 60;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = blooms.length - 1; i >= 0; i--) {
+      const b = blooms[i];
+      b.age += sec;
+      const p = b.age / b.dur;
+      if (p >= 1) { blooms.splice(i, 1); continue; }
+      const r = b.r * (0.45 + 0.95 * p);
+      const a = (1 - p) * (1 - p) * 0.5;
+      const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+      g.addColorStop(0, `hsla(${b.hue.toFixed(0)},100%,90%,${a.toFixed(3)})`);
+      g.addColorStop(0.32, `hsla(${b.hue.toFixed(0)},100%,66%,${(a * 0.5).toFixed(3)})`);
+      g.addColorStop(1, `hsla(${b.hue.toFixed(0)},100%,60%,0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Bắn ngay tại điểm chạm (không bay) — mỗi lần một loại khác nhau
+  function fireworkAt(x, y, type, hue) {
+    const t = type || pickFireworkType();
+    const fx = clampNum(x, W * 0.09, W * 0.91);
+    const fy = clampNum(y, H * 0.08, H * 0.62);
+    let boost = 1;
+    if (t === "heart" || t === "star" || t === "ring" || t === "spiral") {
+      // gần mép / gần đỉnh thì thu nhỏ hình một chút để không bị cắt
+      const need = Math.min(W * (IS_MOBILE ? 0.34 : 0.25), H * 0.31);
+      const edge = Math.min(fx, W - fx);
+      boost = clampNum(edge / need, 0.6, 1);
+      const topRoom = fy / (need * 0.66);
+      if (topRoom < boost) boost = clampNum(topRoom, 0.6, 1);
+    }
+    explode(t, fx, fy, hue == null ? null : hue, { boost });
+  }
+
+  function launchShell(x, y, type, hue, delay, boost) {
+    if (pendingShells.length + rockets.length > 30) return;
+    const yMax = IS_MOBILE ? H * 0.42 : H * 0.5;
+    pendingShells.push({
+      delay: Math.max(0, delay || 0),
+      x: clampNum(x, W * 0.08, W * 0.92),
+      y: clampNum(y, H * 0.09, yMax),
+      type: type || pickFireworkType(),
+      hue: hue == null ? null : hue,
+      boost: boost || 1,
+    });
+  }
+
+  function launchSingle(type, x, y, hue, boost) {
+    const t = type || pickFireworkType();
+    if (reduceMotion) {
+      explode(t, clampNum(x, W * 0.09, W * 0.91), clampNum(y, H * 0.09, H * 0.55), hue, { boost: (boost || 1) * 0.9 });
+      return;
+    }
+    launchShell(x, y, t, hue, 0, boost || 1);
+  }
+
+  function spawnRocket(p) {
+    const y0 = H * rand(0.84, 0.92);
+    const x0 = clampNum(p.x + rand(-W * 0.16, W * 0.16), W * 0.05, W * 0.95);
+    const dist = Math.max(80, y0 - p.y);
+    const dur = 0.52 + 0.34 * (dist / H) + rand(0, 0.14);
+    rockets.push({
+      x0, y0, tx: p.x, ty: p.y, px: x0, py: y0,
+      age: 0, dur, type: p.type, hue: p.hue, boost: p.boost || 1,
+      wobble: rand(-0.055, 0.055) * W,
+      hue0: rand(36, 50),
+      emit: 0,
+    });
+  }
+
+  // Pháo bay từ dưới lên rồi nổ tung trên trời
+  function updateRockets(dt) {
+    if (pendingShells.length) {
+      const sec = dt / 60;
+      for (let i = pendingShells.length - 1; i >= 0; i--) {
+        const p = pendingShells[i];
+        p.delay -= sec;
+        if (p.delay > 0) continue;
+        pendingShells.splice(i, 1);
+        if (reduceMotion) explode(p.type, p.x, p.y, p.hue, { boost: (p.boost || 1) * 0.9 });
+        else spawnRocket(p);
+      }
+    }
+    if (!rockets.length) return;
+
+    const sec = dt / 60;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.age += sec;
+      const p = Math.min(1, r.age / r.dur);
+      const e = 1 - Math.pow(1 - p, 2.1);
+      const nx = r.x0 + (r.tx - r.x0) * e + Math.sin(p * Math.PI) * r.wobble;
+      const ny = r.y0 + (r.ty - r.y0) * e - Math.sin(p * Math.PI) * H * 0.015;
+      const dx = nx - r.px, dy = ny - r.py;
+
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = `hsl(${r.hue0.toFixed(0)},100%,82%)`;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(r.px - dx * 1.5, r.py - dy * 1.5);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      drawGlow(nx, ny, 3.0, 0, 0.95, 5.0);
+
+      r.emit += dt;
+      const emitEvery = IS_MOBILE ? 2.4 : 1.3;
+      let guard = 0;
+      while (r.emit >= emitEvery && guard++ < 4) {
+        r.emit -= emitEvery;
+        addSpark(
+          nx + rand(-W * 0.012, W * 0.012), ny + rand(0, H * 0.012),
+          -dx * rand(0.08, 0.2) + rand(-0.35, 0.35),
+          -dy * rand(0.05, 0.16) + rand(0.15, 0.65),
+          r.hue0 + rand(-8, 14), rand(0.9, 1.7), rand(0.032, 0.06),
+          { hue2: 52, g: 0.55, drag: 0.988, trail: 1.4, flick: 0.4, flickHz: 0.7 }
+        );
+      }
+      r.px = nx; r.py = ny;
+
+      if (p >= 1) {
+        rockets.splice(i, 1);
+        explode(r.type, r.tx, r.ty, r.hue, { boost: r.boost });
+      }
+    }
+    ctx.restore();
+  }
+
+  // Màn trình diễn nhiều loại: pháo bay lên theo nhịp, đủ dạng
+  function launchShow() {
+    const specials = ["heart", "star", "ring"];
+    if (reduceMotion) {
+      explode("chrys", W * rand(0.26, 0.74), H * rand(0.16, 0.38), 45, { boost: 0.9 });
+      explode(specials[(Math.random() * specials.length) | 0], W * rand(0.26, 0.74), H * rand(0.18, 0.38), null, { boost: 0.85 });
+      return;
+    }
+    const N = IS_MOBILE ? 5 : 7;
+    const pool = FW_IDS.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    const types = pool.slice(0, N);
+    const special = specials[(Math.random() * specials.length) | 0];
+    if (!types.includes(special)) types[1 + ((Math.random() * (N - 1)) | 0)] = special;
+
+    const slots = [];
+    for (let i = 0; i < N; i++) {
+      const xf = 0.15 + 0.70 * ((i + 0.5 + rand(-0.3, 0.3)) / N);
+      slots.push({ x: W * xf, y: H * rand(0.12, 0.36) });
+    }
+    for (let i = slots.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = slots[i]; slots[i] = slots[j]; slots[j] = tmp;
+    }
+    let delay = 0;
+    for (let i = 0; i < N; i++) {
+      if (i > 0) delay += (i % 2 ? 0.2 : 0.4) * (IS_MOBILE ? 1.3 : 1) + rand(-0.03, 0.05);
+      let sx = slots[i].x, sy = slots[i].y;
+      const ty = types[i];
+      if (ty === "heart" || ty === "star" || ty === "ring" || ty === "spiral") {
+        const need = Math.min(W * (IS_MOBILE ? 0.34 : 0.25), H * 0.31);
+        sx = W - need - 10 < need + 10 ? W * 0.5 : clampNum(sx, need + 10, W - need - 10);
+        sy = clampNum(sy, H * 0.2, H * 0.4);
+      }
+      launchShell(sx, sy, ty, null, delay, 1);
+    }
+  }
+
   function drawSparks(dt) {
+    if (sparks.length > MAX_SPARKS) sparks.splice(0, sparks.length - MAX_SPARKS);
     if (!sparks.length) return;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
-      s.vy += 0.035 * dt;
-      s.vx *= Math.pow(0.985, dt);
-      s.vy *= Math.pow(0.985, dt);
+      s.age += dt;
+      if (s.wave) {
+        const wf = Math.sin(s.age * s.waveHz + s.wphase) * s.wave * dt;
+        s.vx += s.wdirx * wf;
+        s.vy += s.wdiry * wf;
+      }
+      if (s.swirl) {
+        const rx = s.x - s.ox, ry = s.y - s.oy;
+        s.vx -= ry * s.swirl * dt;
+        s.vy += rx * s.swirl * dt;
+      }
+      s.vy += 0.035 * s.g * dt;
+      const drag = dt === 1 ? s.drag : Math.pow(s.drag, dt);
+      s.vx *= drag;
+      s.vy *= drag;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.life -= s.decay * dt;
-      if (s.life <= 0) {
+
+      if (s.split && !s.split.done && s.life <= s.split.at) {
+        s.split.done = true;
+        if (s.life > 0) splitSpark(s);
+      }
+
+      if (s.life <= 0 || s.y > H + 90 || s.x < -90 || s.x > W + 90) {
         sparks.splice(i, 1);
         continue;
       }
-      ctx.globalAlpha = Math.max(0, s.life);
-      ctx.strokeStyle = `hsl(${s.hue},100%,${62 + 24 * s.life}%)`;
-      ctx.lineWidth = s.size;
+
+      let alpha = Math.min(1, s.life * 1.35);
+      if (s.flick) {
+        const fl = Math.sin(s.age * s.flickHz + s.phase);
+        alpha *= 1 - s.flick * (0.55 - 0.55 * fl);
+        if (alpha < 0.04) continue;
+      }
+      const life = s.life;
+      const hue = s.hue + (s.hue2 - s.hue) * (1 - life);
+      const lum = 50 + 28 * Math.min(1, life);
+      const tl = s.trail * (0.35 + 0.65 * Math.min(1, life * 2.2));
+      const tx = s.x - s.vx * tl, ty = s.y - s.vy * tl;
+      // lớp quầng mềm (bloom) phía dưới cho rực rỡ
+      if (!IS_MOBILE || (i & 1) === 0) {
+        ctx.globalAlpha = alpha * 0.24;
+        ctx.strokeStyle = `hsl(${hue.toFixed(0)},100%,${(lum * 0.82).toFixed(0)}%)`;
+        ctx.lineWidth = s.size * (2.6 + 1.6 * life);
+        ctx.beginPath();
+        ctx.moveTo(s.x - (s.x - tx) * 0.86, s.y - (s.y - ty) * 0.86);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+      }
+      // lớp lõi sáng, màu đậm
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = `hsl(${hue.toFixed(0)},100%,${Math.min(93, lum + 16).toFixed(0)}%)`;
+      ctx.lineWidth = s.size * (0.62 + 0.5 * life);
       ctx.beginPath();
-      ctx.moveTo(s.x - s.vx * 2.2, s.y - s.vy * 2.2);
+      ctx.moveTo(tx, ty);
       ctx.lineTo(s.x, s.y);
       ctx.stroke();
     }
@@ -4097,6 +4740,8 @@
     drawWishStars(t);
     drawWishFlights(t, dt);
     drawSnow(snowFront, t, dt);
+    updateRockets(dt);
+    drawBlooms(dt);
     drawSparks(dt);
     drawFlash();
   }
@@ -4144,7 +4789,7 @@
       return;
     }
 
-    burst(x, y);
+    fireworkAt(x, y);
   });
 
   /* Bụi sao lấp lánh theo con trỏ */
@@ -4165,16 +4810,13 @@
     dustAcc = (dustAcc + 1) % 3;
     if (dustAcc) return;
 
-    sparks.push({
-      x: x + (Math.random() * 16 - 8),
-      y: y + (Math.random() * 16 - 8),
-      vx: (Math.random() - 0.5) * 0.55,
-      vy: -0.18 - Math.random() * 0.5,
-      life: 1,
-      decay: 0.032 + Math.random() * 0.024,
-      hue: DUST_HUES[(Math.random() * DUST_HUES.length) | 0],
-      size: 0.8 + Math.random() * 1.1,
-    });
+    addSpark(
+      x + (Math.random() * 16 - 8), y + (Math.random() * 16 - 8),
+      (Math.random() - 0.5) * 0.55, -0.18 - Math.random() * 0.5,
+      DUST_HUES[(Math.random() * DUST_HUES.length) | 0],
+      0.8 + Math.random() * 1.1, 0.032 + Math.random() * 0.024,
+      { g: 0, trail: 2.2 }
+    );
   });
 
 
@@ -4201,9 +4843,7 @@
   }
 
   function randomFireworks() {
-    for (let i = 0; i < 3; i++) {
-      burst(W * (0.18 + Math.random() * 0.64), H * (0.12 + Math.random() * 0.32), null, reduceMotion ? 16 : 46);
-    }
+    launchShow();
   }
 
   const btnFull = document.getElementById("btnFull");
@@ -4480,14 +5120,14 @@
     const curtainUp = () => introEl && introEl.isConnected && !introEl.classList.contains("done");
     const firstBurst = () => {
       if (curtainUp()) { setTimeout(firstBurst, 600); return; }
-      burst(W * 0.74, H * 0.22, 45);
+      launchSingle("chrys", W * 0.74, H * 0.22, 45);
     };
     setTimeout(firstBurst, 1300);
     setInterval(() => {
       if (!document.hidden && !curtainUp()) {
-        burst(W * (0.14 + Math.random() * 0.72), H * (0.1 + Math.random() * 0.34));
+        launchSingle(null, W * rand(0.2, 0.8), H * rand(0.14, 0.38), null, 1);
       }
-    }, 11000);
+    }, IS_MOBILE ? 12000 : 9000);
   }
 })();
 </script>
